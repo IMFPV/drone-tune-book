@@ -235,7 +235,7 @@ function drawCard(tabs, kind = "sheet") {
     tx(c, head, 62, y + 31, 19, C.ink, 800); fnt(c, 19, 800); const hw = c.measureText(head).width;
     tx(c, "v" + APP_VER, 62 + hw + 6, y + 31, 11, C.dim, 600); fnt(c, 11, 600); const vw = c.measureText("v" + APP_VER).width;
     tx(c, fit(c, "·  " + sub, CW - 290 - hw - vw, 15, 600), 62 + hw + vw + 16, y + 31, 15, C.dim, 600);
-    tx(c, fit(c, [(meta.mode === "pro" ? ownerLabel(meta.owner) + ": " : "") + (meta.name || "—"), meta.mode === "pro" ? meta.tune : "", meta.step].filter(Boolean).join("  ·  "), CW - 300, 13.5, 500), 18, y + 60, 13.5, C.ink, 500);
+    tx(c, fit(c, [(meta.mode === "pro" ? ownerLabel(meta.owner) + ": " : "") + (meta.name || "—"), tuneLabel(), meta.step].filter(Boolean).join("  ·  "), CW - 300, 13.5, 500), 18, y + 60, 13.5, C.ink, 500);
     if (dsum) tx(c, fit(c, dsum, CW - 40, 12, 400), 18, y + 82, 12, C.dim, 400);
     if (src) tx(c, fit(c, src, CW - 40, 12, 600), 18, y + (dsum ? 100 : 82), 12, C.was || "#5cb3ff", 600);
     tx(c, "Betaflight " + meta.version, CW - 18, y + 31, 13, C.ink, 700, "right"); tx(c, ds, CW - 18, y + 50, 12, C.dim, 400, "right");

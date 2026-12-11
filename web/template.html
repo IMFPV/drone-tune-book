@@ -44,13 +44,20 @@ body.home{padding-bottom:0}
 .hrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .hrow h2{margin:0;font-size:16px}
 .hlink{background:none;border:0;color:var(--yd);font-weight:600;cursor:pointer;padding:8px 0}
-.hlist{display:grid;gap:8px}
-.hit{display:flex;gap:14px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--box);cursor:pointer;text-align:left;width:100%}
+.hlist{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.hit{display:flex;flex-direction:column;padding:0;border-radius:14px;border:1px solid var(--line);background:var(--box);cursor:pointer;text-align:left;width:100%;overflow:hidden}
 .hit:hover,.hit:focus-visible{border-color:var(--y);outline:none}
-.hit img,.hit .ph0{width:72px;height:54px;border-radius:8px;object-fit:cover;flex:none;background:var(--box2)}
-.hit div{flex:1;min-width:0}.hit small{display:block;color:var(--dim);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hit img,.hit .ph0{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:linear-gradient(135deg,var(--box2),var(--line))}
+.hit .ph0{display:grid;place-items:center;font-size:44px;font-weight:800;color:var(--dim)}
+.hit div{padding:10px 14px 12px;min-width:0}.hit b{font-size:17px}.hit small{display:block;color:var(--dim);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.hit .vtune{margin-left:6px;vertical-align:1px}
 .hempty{color:var(--dim);font-size:14px;padding:18px;border:1px dashed var(--line);border-radius:12px;text-align:center}
 .hfoot{color:var(--dim);font-size:12px;text-align:center}.hfoot a{color:var(--dim)}
+.gear{width:40px;padding:0;display:grid;place-items:center}
+.sets{display:grid;gap:4px;min-width:min(520px,100%)}.srow{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.srow:last-child{border-bottom:0}
+.srow small{display:block;color:var(--dim);font-size:12.5px;font-weight:400;margin-top:2px}.srow select{height:38px;border:1px solid var(--line);border-radius:8px;background:var(--box2);padding:0 8px;font-size:14px}
+.vcur{font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--y);color:#111;margin-left:6px}
+.hlinks{display:flex;gap:18px;justify-content:center}.hlinks button{background:none;border:0;color:var(--dim);font-size:12.5px;cursor:pointer;text-decoration:underline;padding:6px}
 .about{font-size:14px;line-height:1.5;max-width:680px}.about h3{font-size:14px;margin:16px 0 6px}.about ul{margin:0;padding-left:20px}.about li{margin:4px 0}.about .dim{color:var(--dim);font-size:12.5px}.about a{color:inherit}
 .hmode{display:flex;gap:10px;align-items:center;justify-content:center;font-size:12.5px;color:var(--dim)}.hmode .seg button{height:32px;font-size:12.5px}
 </style>
@@ -65,10 +72,9 @@ body.home{padding-bottom:0}
       <button class="hcard" id="hImp"><b>Import log / diff</b><span>Start from a blackbox log or a CLI diff</span></button>
     </div>
     <div class="hrow"><h2 id="hTitle">Your drones</h2><button class="hlink" id="hAll">Open database →</button></div>
-    <div class="hlist" id="hList"></div>
+    <div class="hlist" id="gList"></div>
     <div class="hfoot" id="hWhere"></div>
-    <div class="hfoot"><a href="#" id="aboutLink">About, credits and license</a></div>
-    <div class="hmode"><span>Mode</span><span class="seg" id="mode"><button data-m="hobby">Hobbyist</button><button data-m="pro">Pro (beta)</button></span><span id="modeTip"></span></div>
+    <div class="hlinks"><button id="hSet">Settings</button><button id="hAbout">About, credits and license</button></div>
   </div>
 </section>
 
@@ -102,7 +108,14 @@ body:not(.pro) .own{display:none}
 .src .stx{flex:1;min-width:200px}.src small{display:block;color:var(--dim);font-size:12px}.src .warn{color:#e5484d;font-weight:600}
 body.home .src{display:none}
 .drone{margin:12px max(3vw,12px) 0;border-left:4px solid var(--y);background:var(--box);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-.drone summary{cursor:pointer;min-height:28px;display:flex;align-items:center;gap:8px}.drone summary span{color:var(--dim);font-size:13px}
+.drone .dview{display:none;align-items:center;gap:14px}.drone:not(.editing) .dview{display:flex}.drone:not(.editing) .dedit{display:none}
+.vph{width:96px;height:68px;border-radius:10px;flex:none;overflow:hidden;background:linear-gradient(135deg,var(--box2),var(--line));display:grid;place-items:center}
+.vph img{width:100%;height:100%;object-fit:cover}.vph span{font-size:28px;font-weight:800;color:var(--dim)}
+.vt{flex:1;min-width:0}.vt b{font-size:20px}.vtune{margin-left:10px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--chg);color:var(--yd);vertical-align:3px}.vtune:empty{display:none}
+.vt small{display:block;color:var(--dim);font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ddone{display:flex;gap:12px;align-items:center;margin-top:12px}
+.drone:not(.editing) .dact{margin-top:12px}
+@media(max-width:600px){.vph{width:72px;height:54px}.vt b{font-size:17px}.drone .dview{flex-wrap:wrap}#bEdit{width:100%}}
 .ph{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ph img{width:120px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.dg .dphoto{grid-row:span 2}
 .card .it img{width:64px;height:48px;object-fit:cover;border-radius:6px;flex:none;background:none}
 .dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,44%),1fr));gap:10px;margin-top:10px}.dg .dn{grid-column:1/-1}
@@ -113,10 +126,16 @@ input.t{height:36px;border:1px solid var(--line);border-radius:7px;background:va
   <div class="brand" id="goHome" role="button" tabindex="0" title="Back to start" style="cursor:pointer"><img class="mark" id="logoImg" src="/*LOGO*/" width="30" height="30" alt="IMFPV logo"><span>Drone Tune Book</span><small style="color:var(--dim);font-size:12px">v1.3</small></div>
   <input type="search" id="qFind" class="qf" placeholder="Search your drones…" autocomplete="off" aria-label="Search">
   <button class="btn" id="bLoad">My drones</button>
-  <div class="set"><select id="ver" title="Betaflight version" aria-label="Betaflight version"><option value="2026.12">BF 2026.12</option><option value="2025.12">BF 2025.12</option></select><span class="seg" id="lang" title="Labels language"><button data-l="en">EN</button><button data-l="it">IT</button></span></div>
+  <div class="set"><button class="btn gear" id="bSet" title="Settings" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
   <button class="btn pri" id="bDock" hidden>Add to Dock</button>
 </header>
-<details class="drone" id="drone" open><summary><b>Drone</b> <span id="dSum"></span></summary>
+<section class="drone editing" id="drone" aria-label="Drone">
+<div class="dview" id="dView">
+  <div class="vph" id="vPh"><img id="vImg" hidden alt=""><span id="vIni"></span></div>
+  <div class="vt"><div><b id="vName"></b><span class="vtune" id="vTune"></span></div><small id="vSum"></small></div>
+  <button class="btn" id="bEdit">Edit details</button>
+</div>
+<div class="dedit">
 <div class="dtop pro-only"><span class="seg" id="own" role="group" aria-label="Whose drone"><button data-o="mine">My drone</button><button data-o="client">Client</button></span></div>
 <div class="dg">
 <label class="f"><span id="nameLbl">Frame</span><input class="t" type="text" id="name" placeholder="e.g. AOS 10UL" autocomplete="off"></label>
@@ -131,17 +150,19 @@ input.t{height:36px;border:1px solid var(--line);border-radius:7px;background:va
 <div class="f dphoto"><span>Photo</span><div class="ph"><img id="dImg" hidden alt="Drone photo"><label class="btn" id="dAdd">Add photo<input type="file" id="dFile" accept="image/*" hidden></label><button class="btn" id="dDel" hidden>Remove</button></div></div>
 <label class="f dn"><span>Notes</span><input class="t" data-d="notes" placeholder="anything else worth knowing" autocomplete="off"></label>
 </div>
+<div class="ddone"><button class="btn pri" id="bDone">Done</button><span class="msg">Saved automatically as you type.</span></div>
+</div>
 <div class="dact">
-  <button class="btn pri" id="bSave">Save drone</button>
   <button class="btn" id="bImport">Load from log / diff</button>
   <button class="btn" id="bDiff">Export diff</button>
+  <button class="btn hobby-only" id="bVers">Tune versions</button>
   <button class="btn pro-only" id="bHist">History</button>
   <button class="btn pro-only" id="bBase">Set as baseline</button>
   <span class="msg" id="saveMsg"></span>
   <span style="flex:1"></span>
   <button class="btn" id="bNew">New drone</button>
 </div>
-</details>
+</section>
 <div class="src" id="srcInfo" hidden></div>
 <nav class="tabs" id="tabs"></nav>
 <div class="base pro-only" id="baseInfo"></div>
@@ -227,6 +248,22 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
   <img id="sImg" alt="Preview of the setup screenshot">
 </div></div>
 
+<div class="dlg" id="dSet"><div class="card">
+  <div class="acts"><h2 style="margin-right:auto">Settings</h2><button class="btn" data-close>Close</button></div>
+  <div class="sets">
+    <label class="srow"><span><b>Betaflight version</b><small>For this drone. Logs and diffs set it automatically.</small></span><select id="ver" aria-label="Betaflight version"><option value="2026.12">BF 2026.12</option><option value="2025.12">BF 2025.12</option></select></label>
+    <div class="srow"><span><b>Field labels</b><small>Language of the Betaflight names on the sheets and screenshots.</small></span><span class="seg" id="lang"><button data-l="en">English</button><button data-l="it">Italiano</button></span></div>
+    <div class="srow"><span><b>Mode</b><small id="modeTip"></small></span><span class="seg" id="mode"><button data-m="hobby">Hobbyist</button><button data-m="pro">Pro (beta)</button></span></div>
+    <div class="srow"><span><b>About</b><small>Credits, license and source code.</small></span><button class="btn" id="aboutLink">About</button></div>
+  </div>
+</div></div>
+<div class="dlg" id="dVers"><div class="card">
+  <div class="acts"><h2 style="margin-right:auto">Tune versions</h2><button class="btn" data-close>Close</button></div>
+  <p class="msg" style="margin:0 0 10px">Save the current PID, rate and filter values under a name, then switch back whenever you like.</p>
+  <div class="acts"><input class="txt" id="vNew" placeholder="Name, e.g. HQ props, winter, race" autocomplete="off" style="flex:1;min-width:180px"><button class="btn pri" id="vAdd">Save current tune</button></div>
+  <div class="msg" id="vMsg"></div>
+  <div class="list" id="vList"></div>
+</div></div>
 <div class="dlg" id="dAbout"><div class="card">
   <div class="acts"><h2 style="margin-right:auto">About Drone Tune Book</h2><button class="btn" data-close>Close</button></div>
   <div class="about">
@@ -488,6 +525,8 @@ function refresh() {
   const n = Object.keys(S).filter((k) => String(S[k]) !== String(B[k])).length;
   $("#baseInfo").innerHTML = `<i></i>highlighted = differs from <b>${esc(meta.baseLabel)}</b> · ${n} ${n === 1 ? "value changed" : "values changed"}`;
   renderSource();
+  if (document.getElementById("vTune")) $("#vTune").textContent = tuneLabel();
+  scheduleSave();
 }
 
 function renderSource() {
@@ -512,12 +551,28 @@ const droneVal = (k) => { if (k === "motors") return motorStr(meta.drone); const
 const droneSummary = () => DRONE.filter(([k]) => k !== "notes").map(([k]) => droneVal(k)).filter(Boolean).join(" · ");
 function syncDrone() {
   document.querySelectorAll("[data-d]").forEach((el) => { if (el !== document.activeElement) el.value = meta.drone[el.dataset.d] || ""; });
-  $("#dSum").textContent = droneSummary() || "electronics, receiver, motors, weight, props…";
+  syncView();
   const ph = meta.drone.photo || "";
   $("#dImg").hidden = !ph; $("#dDel").hidden = !ph; if (ph) $("#dImg").src = ph; else $("#dImg").removeAttribute("src");
   $("#dAdd").firstChild.textContent = ph ? "Change photo" : "Add photo";
   DRONE_IMG.src = ph || "";
 }
+function tuneLabel() {
+  if (!meta.tune) return "";
+  if (meta.mode === "pro") return meta.tune;
+  const v = (meta.versions || []).find((x) => x.name === meta.tune);
+  return v && JSON.stringify(v.S) !== JSON.stringify(S) ? meta.tune + " · edited" : meta.tune;
+}
+function syncView() {
+  const nm = (meta.name || "").trim();
+  $("#vName").textContent = nm || "New drone";
+  $("#vTune").textContent = tuneLabel();
+  $("#vSum").textContent = [droneSummary(), "BF " + meta.version].filter(Boolean).join(" · ");
+  const ph = meta.drone.photo || "";
+  $("#vImg").hidden = !ph; if (ph) $("#vImg").src = ph; else $("#vImg").removeAttribute("src");
+  $("#vIni").textContent = ph ? "" : (nm[0] || "?").toUpperCase();
+}
+const setEditing = (on) => $("#drone").classList.toggle("editing", on);
 function syncOwner() {
   document.querySelectorAll("#own button").forEach((b) => b.classList.toggle("on", b.dataset.o === meta.owner));
   const cl = meta.mode === "pro" && meta.owner === "client";
@@ -533,7 +588,7 @@ function applyMode() {
   $("#qFind").placeholder = pro ? "Search drones and clients…" : "Search your drones…";
   $("#hFind").placeholder = pro ? "Find a drone or client…" : "Find a drone…";
   $("#hTag").textContent = pro ? "Tuning sheets, history and reports for your drones and your clients’ drones." : "Your drones, their setup and their tune, ready to share.";
-  $("#modeTip").textContent = pro ? "clients, tune history and reports" : "for your own drones";
+  $("#modeTip").textContent = pro ? "Clients, before → after, tune history and reports." : "For your own drones: simple sheets and tune versions.";
   if (!pro) { const o = $("#lOwn [data-f=all]"); if (o) o.click && document.querySelectorAll("#lOwn button").forEach((x) => x.classList.toggle("on", x === o)); }
   syncOwner();
 }
@@ -545,15 +600,15 @@ $("#dFile").onchange = async (e) => {
     const s = Math.min(1, 640 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas");
     cv.width = Math.round(im.naturalWidth * s); cv.height = Math.round(im.naturalHeight * s);
     cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
-    meta.drone.photo = cv.toDataURL("image/jpeg", 0.78); syncDrone();
+    meta.drone.photo = cv.toDataURL("image/jpeg", 0.78); syncDrone(); scheduleSave();
   } catch (err) { flash("Couldn't read that image"); }
   e.target.value = "";
 };
-$("#dDel").onclick = () => { delete meta.drone.photo; syncDrone(); };
+$("#dDel").onclick = () => { delete meta.drone.photo; syncDrone(); scheduleSave(); };
 // ---------- events ----------
 document.addEventListener("input", (e) => {
   const el = e.target;
-  if (el.dataset.d) { meta.drone[el.dataset.d] = el.value; $("#dSum").textContent = droneSummary() || "electronics, receiver, motors, weight, props…"; return; }
+  if (el.dataset.d) { meta.drone[el.dataset.d] = el.value; syncView(); scheduleSave(); return; }
   if (el.type === "range" && el.dataset.k) {
     meta.step = null;
     setRaw(el.dataset.k, Math.round(+el.value * SPEC[el.dataset.k][3]));
@@ -563,8 +618,8 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", (e) => {
   const el = e.target;
-  if (el.dataset.d) { meta.drone[el.dataset.d] = el.value; syncDrone(); return; }
-  if (el.id === "ver") { meta.version = el.value; B = meta.baseLabel === "Betaflight defaults" ? bfDefaults(meta.version) : B; savePref(); refresh(); return; }
+  if (el.dataset.d) { meta.drone[el.dataset.d] = el.value; syncDrone(); scheduleSave(); return; }
+  if (el.id === "ver") { meta.version = el.value; B = meta.baseLabel === "Betaflight defaults" ? bfDefaults(meta.version) : B; savePref(); refresh(); syncView(); return; }
   if (el.id === "name") { meta.name = el.value; return; }
   if (el.dataset.mode) { setMode(el.dataset.mode, +el.value); recompute(el.dataset.mode); refresh(); return; }
   const k = el.dataset.k; if (!k || el.type === "range") return;
@@ -578,7 +633,8 @@ document.addEventListener("change", (e) => {
   if (/^gyro_lpf/.test(k)) recompute("g"); if (/^dterm_lpf/.test(k)) recompute("d");
   refresh();
 });
-$("#name").addEventListener("input", (e) => (meta.name = e.target.value));
+$("#name").addEventListener("input", (e) => { meta.name = e.target.value; syncView(); scheduleSave(); });
+$("#tune").addEventListener("input", (e) => { meta.tune = e.target.value; syncView(); scheduleSave(); });
 $("#tune").addEventListener("input", (e) => (meta.tune = e.target.value));
 
 function setMode(w, dyn) {
@@ -620,7 +676,7 @@ const open = (id) => $(id).classList.add("open");
 
 // ---------- base / new ----------
 $("#bBase").onclick = () => { B = clone(S); const d = new Date(); meta.baseLabel = `baseline set at ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; refresh(); };
-$("#bNew").onclick = () => { $("#saveMsg").textContent = ""; S = sheetDefaults(meta.version); B = bfDefaults(meta.version); meta.baseLabel = "Betaflight defaults"; meta.source = null; meta.name = ""; meta.tune = ""; meta.step = null; meta.drone = {}; syncDrone(); meta.owner = "mine"; syncOwner(); HIST = []; finalStep = null; curId = null; $("#name").value = ""; $("#tune").value = ""; refresh(); };
+$("#bNew").onclick = () => { $("#saveMsg").textContent = ""; meta.versions = []; setEditing(true); S = sheetDefaults(meta.version); B = bfDefaults(meta.version); meta.baseLabel = "Betaflight defaults"; meta.source = null; meta.name = ""; meta.tune = ""; meta.step = null; meta.drone = {}; syncDrone(); meta.owner = "mine"; syncOwner(); HIST = []; finalStep = null; curId = null; $("#name").value = ""; $("#tune").value = ""; refresh(); lastSig = sheetSig(); saveStatus(""); syncView(); };
 
 // ---------- import diff ----------
 $("#bImport").onclick = () => { $("#iMsg").textContent = ""; open("#dImp"); };
@@ -740,13 +796,24 @@ let curId = null, HIST = [], finalStep = null;
 async function saveSheet() {
   const name = meta.name.trim() || "Untitled";
   curId = curId || "s" + Date.now().toString(36);
-  return putSheet({ id: curId, owner: meta.owner, name, tune: meta.tune, drone: meta.drone, version: meta.version, saved: Date.now(), S, B, baseLabel: meta.baseLabel, source: meta.source || null, history: HIST, finalStep });
+  return putSheet({ id: curId, owner: meta.owner, name, tune: meta.tune, drone: meta.drone, version: meta.version, saved: Date.now(), S, B, baseLabel: meta.baseLabel, source: meta.source || null, history: HIST, finalStep, versions: meta.versions || [] });
 }
-$("#bSave").onclick = async () => {
-  try { const where = await saveSheet(); $("#saveMsg").textContent = `Saved ${where} ✓`; setTimeout(() => ($("#saveMsg").textContent = ""), 4000); }
-  catch (e) { $("#saveMsg").textContent = "Couldn't save: " + e.message; }
-};
-function openSheet(x) { S = Object.assign(sheetDefaults(x.version), x.S); B = Object.assign(bfDefaults(x.version), x.B); meta.version = x.version; meta.name = x.name || (x.drone && x.drone.frame) || ""; meta.tune = x.tune || ""; meta.drone = Object.assign({}, x.drone || {}); { const d = meta.drone, m = String(d.motors || "").trim().match(/^(.*?)\s*(\d{3,5})\s*kv$/i); if (d.motors && !d.msize && !d.kv) { if (m) { d.msize = m[1]; d.kv = m[2]; } else d.msize = d.motors; delete d.motors; } } syncDrone(); meta.owner = x.owner || "client"; syncOwner(); meta.step = null; HIST = x.history || []; finalStep = x.finalStep ?? null; meta.baseLabel = x.baseLabel || "saved baseline"; meta.source = x.source || null; curId = x.id; $("#name").value = meta.name; $("#tune").value = meta.tune; render(); $("#dLoad").classList.remove("open"); goEdit(); }
+// autosave: a short pause after each change, one write at a time, only when something changed
+let lastSig = "", saveTimer = null, saving = false, saveAgain = false;
+const sheetSig = () => JSON.stringify([meta.owner, meta.name.trim(), meta.tune, meta.drone, meta.version, S, B, meta.baseLabel, meta.source || null, HIST, finalStep, meta.versions || []]);
+const saveStatus = (m) => { $("#saveMsg").textContent = m; };
+function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(autoSave, 700); }
+async function autoSave() {
+  clearTimeout(saveTimer);
+  if (!meta.name.trim()) { if (sheetSig() !== lastSig) saveStatus(meta.mode === "pro" ? "Give it a name and it saves by itself." : "Give it a frame name and it saves by itself."); return; }
+  if (saving) { saveAgain = true; return; }
+  const sig = sheetSig(); if (sig === lastSig) return;
+  saving = true; saveStatus("Saving…");
+  try { const where = await saveSheet(); lastSig = sig; saveStatus(where.includes("failed") ? "Saved " + where : "Saved ✓"); }
+  catch (e) { saveStatus("Couldn't save: " + e.message); }
+  saving = false; if (saveAgain) { saveAgain = false; scheduleSave(); }
+}
+function openSheet(x) { S = Object.assign(sheetDefaults(x.version), x.S); B = Object.assign(bfDefaults(x.version), x.B); meta.version = x.version; meta.name = x.name || (x.drone && x.drone.frame) || ""; meta.tune = x.tune || ""; meta.drone = Object.assign({}, x.drone || {}); { const d = meta.drone, m = String(d.motors || "").trim().match(/^(.*?)\s*(\d{3,5})\s*kv$/i); if (d.motors && !d.msize && !d.kv) { if (m) { d.msize = m[1]; d.kv = m[2]; } else d.msize = d.motors; delete d.motors; } } syncDrone(); meta.owner = x.owner || "client"; syncOwner(); meta.step = null; HIST = x.history || []; finalStep = x.finalStep ?? null; meta.baseLabel = x.baseLabel || "saved baseline"; meta.source = x.source || null; meta.versions = x.versions || []; curId = x.id; $("#name").value = meta.name; $("#tune").value = meta.tune; render(); syncView(); lastSig = sheetSig(); saveStatus(""); setEditing(false); $("#dLoad").classList.remove("open"); goEdit(); }
 async function showList(q = "") {
   $("#lMsg").textContent = "Loading…"; $("#lList").innerHTML = ""; $("#lFind").value = q; if (!$("#dLoad").classList.contains("open")) $("#lIo").textContent = ""; open("#dLoad");
   let all = []; try { all = await listSheets(); } catch (e) { $("#lMsg").textContent = "Couldn't read the saved sheets."; return; }
@@ -765,12 +832,13 @@ async function showList(q = "") {
   $("#lList").onclick = async (e) => {
     const o = e.target.closest("[data-open]"), d = e.target.closest("[data-del]");
     if (o) { openSheet(all.find((y) => y.id === o.dataset.open)); }
-    if (d) { if (d.dataset.sure) { await delSheet(d.dataset.del); showList(); } else { d.dataset.sure = 1; d.textContent = "Sure?"; } }
+    if (d) { if (d.dataset.sure) { clearTimeout(saveTimer); await delSheet(d.dataset.del); if (d.dataset.del === curId) { curId = null; lastSig = sheetSig(); } showList(); } else { d.dataset.sure = 1; d.textContent = "Sure?"; } }
   };
 }
-$("#bLoad").onclick = () => showList();
-$("#qFind").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); showList(e.target.value.trim()); } });
-$("#qFind").addEventListener("search", (e) => { if (e.target.value.trim()) showList(e.target.value.trim()); });
+const findGo = (q) => { if (meta.mode === "pro") showList(q); else { $("#qFind").value = ""; goHome(q); } };
+$("#bLoad").onclick = () => (meta.mode === "pro" ? showList() : goHome());
+$("#qFind").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); findGo(e.target.value.trim()); } });
+$("#qFind").addEventListener("search", (e) => { if (e.target.value.trim()) findGo(e.target.value.trim()); });
 $("#lExp").onclick = async () => {
   let all = []; try { all = await listSheets(); } catch (e) { $("#lIo").textContent = "Couldn't read the sheets."; return; }
   const txt = JSON.stringify({ app: "tuning-sheet", v: 1, exported: Date.now(), sheets: all });
@@ -822,7 +890,34 @@ function diffText() {
   L.push("", "save", "");
   return L.join("\n");
 }
-$("#aboutLink").onclick = (e) => { e.preventDefault(); open("#dAbout"); };
+$("#aboutLink").onclick = (e) => { e.preventDefault(); $("#dSet").classList.remove("open"); open("#dAbout"); };
+$("#bEdit").onclick = () => { setEditing(true); setTimeout(() => $("#name").focus(), 30); };
+$("#bDone").onclick = () => { if (!meta.name.trim()) { saveStatus("Give it a frame name first."); $("#name").focus(); return; } autoSave(); setEditing(false); syncView(); };
+// ---------- tune versions (hobbyist) ----------
+function renderVers() {
+  const L = meta.versions || [];
+  $("#vList").innerHTML = L.length ? L.slice().reverse().map((v, j) => { const i = L.length - 1 - j; return `<div class="it"><div><b>${esc(v.name)}</b>${v.name === meta.tune ? '<span class="vcur">CURRENT</span>' : ""}<small>${esc(fmtDate(v.at))} · BF ${esc(v.version)}</small></div><button class="btn" data-vload="${i}">Load</button><button class="btn" data-vdel="${i}">Delete</button></div>`; }).join("")
+    : '<div class="msg">No versions yet. Name the current tune and save it.</div>';
+}
+$("#bVers").onclick = () => { $("#vMsg").textContent = meta.name.trim() ? "" : "Give the drone a frame name first, so the versions can be saved with it."; renderVers(); open("#dVers"); setTimeout(() => $("#vNew").focus(), 30); };
+$("#vAdd").onclick = () => {
+  const n = $("#vNew").value.trim(); if (!n) { $("#vMsg").textContent = "Type a name for this version."; $("#vNew").focus(); return; }
+  meta.versions = (meta.versions || []).filter((v) => v.name !== n);
+  meta.versions.push({ name: n, at: Date.now(), version: meta.version, S: clone(S) });
+  meta.tune = n; $("#tune").value = n; $("#vNew").value = ""; $("#vMsg").textContent = `Saved "${n}".`; renderVers(); syncView(); scheduleSave();
+};
+$("#vNew").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#vAdd").click(); });
+$("#vList").onclick = (e) => {
+  const l = e.target.closest("[data-vload]"), d = e.target.closest("[data-vdel]"), L = meta.versions || [];
+  if (l) { const v = L[+l.dataset.vload]; meta.version = v.version; S = Object.assign(sheetDefaults(v.version), clone(v.S)); B = clone(S); meta.tune = v.name; $("#tune").value = v.name; meta.step = null; render(); syncView(); $("#vMsg").textContent = `Loaded "${v.name}".`; renderVers(); scheduleSave(); return; }
+  if (d) {
+    if (d.dataset.sure) { const v = L.splice(+d.dataset.vdel, 1)[0]; if (v && v.name === meta.tune) { meta.tune = ""; $("#tune").value = ""; } renderVers(); syncView(); scheduleSave(); }
+    else { d.dataset.sure = "1"; d.textContent = "Sure?"; }
+  }
+};
+$("#bSet").onclick = () => open("#dSet");
+$("#hSet").onclick = () => open("#dSet");
+$("#hAbout").onclick = () => open("#dAbout");
 $("#bDiff").onclick = async () => {
   try { $("#saveMsg").textContent = await saveText(diffText(), fileName("diff")); } catch (e) { $("#saveMsg").textContent = "Export cancelled or not allowed."; }
   setTimeout(() => ($("#saveMsg").textContent = ""), 5000);
@@ -873,21 +968,22 @@ async function renderHome() {
 }
 function drawHome() {
   const q = $("#hFind").value.trim().toLowerCase();
-  const list = q ? homeAll.filter((x) => [x.name, x.tune, sheetSum(x), (x.drone || {}).notes, (x.drone || {}).elec, (x.drone || {}).rx].join(" ").toLowerCase().includes(q)) : homeAll.slice(0, 6);
+  const list = q ? homeAll.filter((x) => [x.name, x.tune, sheetSum(x), (x.drone || {}).notes, (x.drone || {}).elec, (x.drone || {}).rx].join(" ").toLowerCase().includes(q)) : (meta.mode === "pro" ? homeAll.slice(0, 6) : homeAll);
   $("#hTitle").textContent = q ? `${list.length} found` : meta.mode === "pro" ? "Recent" : "Your drones";
   $("#hAll").hidden = !homeAll.length;
-  $("#hList").innerHTML = list.length ? list.map((x) => `<button class="hit" data-hopen="${esc(x.id)}">${okPhoto((x.drone || {}).photo) ? `<img src="${x.drone.photo}" alt="">` : '<span class="ph0"></span>'}<div><b>${esc(x.name)}</b>${x.tune ? " · " + esc(x.tune) : ""}<span class="own">${(x.owner || "client") === "mine" ? "MY DRONE" : "CLIENT"}</span>${x.finalStep ? '<span class="fin">FINAL</span>' : ""}<small>${esc(sheetSum(x) || "No drone details yet")}</small><small>${x.history && x.history.length ? x.history.length + (x.history.length === 1 ? " step · " : " steps · ") : ""}saved ${esc(new Date(x.saved).toLocaleDateString("en-GB"))}</small></div></button>`).join("")
+  $("#hAll").textContent = meta.mode === "pro" ? "Open database →" : "Backup & manage →";
+  $("#gList").innerHTML = list.length ? list.map((x) => `<button class="hit" data-hopen="${esc(x.id)}">${okPhoto((x.drone || {}).photo) ? `<img src="${x.drone.photo}" alt="">` : `<span class="ph0">${esc(((x.name || "?").trim()[0] || "?").toUpperCase())}</span>`}<div><b>${esc(x.name)}</b>${x.tune ? `<span class="vtune">${esc(x.tune)}</span>` : ""}<span class="own">${(x.owner || "client") === "mine" ? "MY DRONE" : "CLIENT"}</span>${x.finalStep ? '<span class="fin">FINAL</span>' : ""}<small>${esc(sheetSum(x) || "No drone details yet")}</small><small>${x.history && x.history.length ? x.history.length + (x.history.length === 1 ? " step · " : " steps · ") : ""}${x.versions && x.versions.length ? x.versions.length + (x.versions.length === 1 ? " version · " : " versions · ") : ""}BF ${esc(x.version)} · ${esc(new Date(x.saved).toLocaleDateString("en-GB"))}</small></div></button>`).join("")
     : `<div class="hempty">${q ? "Nothing matches “" + esc(q) + "”." : (meta.mode === "pro" ? "No drones yet. Start with “+ My drone” or “+ Client”." : "No drones yet. Start with “+ New drone”.")}</div>`;
 }
 function goEdit() { document.body.classList.remove("home"); window.scrollTo(0, 0); }
-function goHome() { document.querySelectorAll(".dlg.open").forEach((d) => d.classList.remove("open")); document.body.classList.add("home"); $("#hFind").value = ""; renderHome(); }
+async function goHome(q = "") { document.querySelectorAll(".dlg.open").forEach((d) => d.classList.remove("open")); await autoSave(); document.body.classList.add("home"); $("#hFind").value = q; window.scrollTo(0, 0); renderHome(); }
 $("#hFind").addEventListener("input", drawHome);
-$("#hFind").addEventListener("keydown", (e) => { if (e.key === "Enter") { const first = $("#hList .hit"); if (first) first.click(); } });
-$("#hList").onclick = (e) => { const b = e.target.closest("[data-hopen]"); if (b) openSheet(homeAll.find((x) => x.id === b.dataset.hopen)); };
+$("#hFind").addEventListener("keydown", (e) => { if (e.key === "Enter") { const first = $("#gList .hit"); if (first) first.click(); } });
+$("#gList").onclick = (e) => { const b = e.target.closest("[data-hopen]"); if (b) openSheet(homeAll.find((x) => x.id === b.dataset.hopen)); };
 document.querySelectorAll("[data-hnew]").forEach((b) => (b.onclick = () => { $("#bNew").click(); meta.owner = b.dataset.hnew; syncOwner(); goEdit(); setTimeout(() => $("#name").focus(), 50); }));
 $("#hImp").onclick = () => { $("#bNew").click(); goEdit(); $("#bImport").click(); };
 $("#hAll").onclick = () => { goEdit(); showList(); };
-$("#goHome").onclick = goHome;
+$("#goHome").onclick = () => goHome();
 $("#goHome").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHome(); } };
 renderHome();
 
