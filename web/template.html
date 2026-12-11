@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drone Tune Book</title>
+<meta name="claude:search" content="Drone Tune Book: a Betaflight-style PID, rates and filter settings sheet for remote FPV drone tuning. You set sliders, PID values, I-term relax, dynamic idle, angle, all filters and Actual rates with the same scales as the Betaflight App, then generate a ready-to-send screenshot image or CLI commands. Dark yellow-accented look like the Betaflight configurator, with blackbox log or diff import and a before/after view of changes.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a workshop tool, terse and exact, like the Betaflight App itself
+   IDEA: the PID Tuning tab of the configurator, rebuilt as a sheet you fill and send
+   PICTURE: the live controls are the picture; the shareable card is drawn on canvas
+   COLOUR and TYPE: Betaflight yellow #ffbb00 on graphite, axis red/green/blue; Inter
+   LAYOUT: top bar, three subtabs, BF boxes in two columns on wide screens, sticky action bar */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f0,#141414);--box:light-dark(#fff,#1f1f1f);--box2:light-dark(#f7f7f5,#262626);--line:light-dark(#dedcd6,#323232);--ink:light-dark(#1b1b1b,#ececec);--dim:light-dark(#6b6b6b,#9b9b9b);--y:#ffbb00;--yd:light-dark(#9a6a00,#ffbb00);--roll:#e24761;--pitch:#49c747;--yaw:#477ac7;--chg:light-dark(#fff4cf,#3a3018);--was:light-dark(#1a6fd6,#5cb3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip;padding-bottom:84px}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}.ct{display:contents}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="home">
+<style>
+#home{display:none;min-height:100vh;padding:clamp(28px,6vh,64px) max(4vw,16px) 48px}
+body.home #home{display:block}
+body.home .top,body.home #drone,body.home #tabs,body.home #baseInfo,body.home main,body.home .bar{display:none}
+body.home{padding-bottom:0}
+.hwrap{max-width:880px;margin:0 auto;display:grid;gap:26px}
+.hhead{display:flex;align-items:center;gap:18px}
+.hhead img{width:76px;height:76px;border-radius:18px;flex:none}
+.hhead h1{margin:0;font-size:clamp(30px,5vw,42px);line-height:1.05;font-weight:800;letter-spacing:-.01em}
+.hhead h1 small{font-size:14px;color:var(--dim);font-weight:600;margin-left:6px}
+.hhead p{margin:6px 0 0;color:var(--dim);font-size:15px}
+#hFind{width:100%;height:52px;border:1px solid var(--line);border-radius:12px;background:var(--box);padding:0 16px;font-size:17px;color:var(--ink)}
+.hnew{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.hcard{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:20px 22px;border-radius:14px;border:1px solid var(--line);background:var(--box);cursor:pointer;min-height:108px}
+.hcard:hover,.hcard:focus-visible{border-color:var(--y);outline:none}
+.hcard b{font-size:19px}.hcard span{color:var(--dim);font-size:14px}
+.hcard.pri{background:var(--y);border-color:var(--y);color:#111}.hcard.pri span{color:#3b3000}
+.hrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.hrow h2{margin:0;font-size:16px}
+.hlink{background:none;border:0;color:var(--yd);font-weight:600;cursor:pointer;padding:8px 0}
+.hlist{display:grid;gap:8px}
+.hit{display:flex;gap:14px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--box);cursor:pointer;text-align:left;width:100%}
+.hit:hover,.hit:focus-visible{border-color:var(--y);outline:none}
+.hit img,.hit .ph0{width:72px;height:54px;border-radius:8px;object-fit:cover;flex:none;background:var(--box2)}
+.hit div{flex:1;min-width:0}.hit small{display:block;color:var(--dim);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hempty{color:var(--dim);font-size:14px;padding:18px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+.hfoot{color:var(--dim);font-size:12px;text-align:center}.hfoot a{color:var(--dim)}
+.about{font-size:14px;line-height:1.5;max-width:680px}.about h3{font-size:14px;margin:16px 0 6px}.about ul{margin:0;padding-left:20px}.about li{margin:4px 0}.about .dim{color:var(--dim);font-size:12.5px}.about a{color:inherit}
+.hmode{display:flex;gap:10px;align-items:center;justify-content:center;font-size:12.5px;color:var(--dim)}.hmode .seg button{height:32px;font-size:12.5px}
+</style>
+<section id="home" aria-label="Start">
+  <div class="hwrap">
+    <div class="hhead"><img src="/*LOGO*/" alt="IMFPV logo"><div><h1>Drone Tune Book<small>v1.3</small></h1><p id="hTag">Tuning sheets and reports for your drones.</p></div></div>
+    <input type="search" id="hFind" placeholder="Find a drone…" autocomplete="off" aria-label="Find a drone">
+    <div class="hnew">
+      <button class="hcard pri hobby-only" data-hnew="mine"><b>+ New drone</b><span>Add one of your drones and its tune</span></button>
+      <button class="hcard pri pro-only" data-hnew="mine"><b>+ My drone</b><span>New sheet for one of your drones</span></button>
+      <button class="hcard pro-only" data-hnew="client"><b>+ Client</b><span>New sheet for a client’s drone</span></button>
+      <button class="hcard" id="hImp"><b>Import log / diff</b><span>Start from a blackbox log or a CLI diff</span></button>
+    </div>
+    <div class="hrow"><h2 id="hTitle">Your drones</h2><button class="hlink" id="hAll">Open database →</button></div>
+    <div class="hlist" id="hList"></div>
+    <div class="hfoot" id="hWhere"></div>
+    <div class="hfoot"><a href="#" id="aboutLink">About, credits and license</a></div>
+    <div class="hmode"><span>Mode</span><span class="seg" id="mode"><button data-m="hobby">Hobbyist</button><button data-m="pro">Pro (beta)</button></span><span id="modeTip"></span></div>
+  </div>
+</section>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px max(3vw,12px);background:var(--box);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:8px}.brand .mark{flex:none;border-radius:7px}
+.top .qf{flex:1;min-width:180px;max-width:560px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--box2);padding:0 12px;font-size:16px;color:var(--ink)}
+.set{display:flex;gap:6px;align-items:center;margin-left:auto}.set select{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--box2);padding:0 6px;font-size:13px}
+.dtop{margin:10px 0 2px}
+.mot{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mot input{min-width:0}
+.dact{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+body:not(.pro) .pro-only{display:none!important}
+body.pro .hobby-only{display:none!important}
+body:not(.pro) .own{display:none}
+.brand b{background:var(--y);color:#111;font-weight:800;font-size:11px;padding:2px 6px;border-radius:5px;letter-spacing:.02em}
+.brand span{font-weight:600}
+.top label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim)}
+.top input[type=text],.top input[type=search]{width:min(240px,46vw);height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--box2);font-size:16px;color:var(--ink)}
+.top select,.seg button{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--box2);padding:0 8px}
+.seg{display:inline-flex}.seg button{border-radius:0;cursor:pointer;min-width:40px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg button.on{background:var(--y);color:#111;font-weight:700;border-color:var(--y)}
+.menu{display:flex;flex-wrap:wrap;gap:6px}
+.btn{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--box2);padding:0 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--y)}.btn:focus-visible,.seg button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--y);outline-offset:1px}
+.btn.pri{background:var(--y);border-color:var(--y);color:#111;font-weight:700}
+.tabs{display:flex;gap:4px;padding:10px max(3vw,12px) 0;overflow-x:auto}
+.tabs button{flex:none;border:0;background:none;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;font-weight:600;color:var(--dim);white-space:nowrap}
+.tabs button.on{color:var(--ink);border-color:var(--y)}
+.base{padding:6px max(3vw,12px) 0;font-size:12px;color:var(--dim)}
+.drone{margin:12px max(3vw,12px) 0;border-left:4px solid var(--y);background:var(--box);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.drone summary{cursor:pointer;min-height:28px;display:flex;align-items:center;gap:8px}.drone summary span{color:var(--dim);font-size:13px}
+.ph{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ph img{width:120px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.dg .dphoto{grid-row:span 2}
+.card .it img{width:64px;height:48px;object-fit:cover;border-radius:6px;flex:none;background:none}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,44%),1fr));gap:10px;margin-top:10px}.dg .dn{grid-column:1/-1}
+input.t{height:36px;border:1px solid var(--line);border-radius:7px;background:var(--box2);padding:0 8px;font-size:16px;color:var(--ink);width:100%}
+.base i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--chg);border:1px solid var(--y);vertical-align:-1px;margin-right:4px}
+</style>
+<header class="top">
+  <div class="brand" id="goHome" role="button" tabindex="0" title="Back to start" style="cursor:pointer"><img class="mark" id="logoImg" src="/*LOGO*/" width="30" height="30" alt="IMFPV logo"><span>Drone Tune Book</span><small style="color:var(--dim);font-size:12px">v1.3</small></div>
+  <input type="search" id="qFind" class="qf" placeholder="Search your drones…" autocomplete="off" aria-label="Search">
+  <button class="btn" id="bLoad">My drones</button>
+  <div class="set"><select id="ver" title="Betaflight version" aria-label="Betaflight version"><option value="2026.12">BF 2026.12</option><option value="2025.12">BF 2025.12</option></select><span class="seg" id="lang" title="Labels language"><button data-l="en">EN</button><button data-l="it">IT</button></span></div>
+  <button class="btn pri" id="bDock" hidden>Add to Dock</button>
+</header>
+<details class="drone" id="drone" open><summary><b>Drone</b> <span id="dSum"></span></summary>
+<div class="dtop pro-only"><span class="seg" id="own" role="group" aria-label="Whose drone"><button data-o="mine">My drone</button><button data-o="client">Client</button></span></div>
+<div class="dg">
+<label class="f"><span id="nameLbl">Frame</span><input class="t" type="text" id="name" placeholder="e.g. AOS 10UL" autocomplete="off"></label>
+<label class="f pro-only"><span>Tune</span><input class="t" type="text" id="tune" placeholder="e.g. Freestyle v2" autocomplete="off"></label>
+<label class="f"><span>Electronics (FC / ESC)</span><input class="t" data-d="elec" placeholder="e.g. F405 stack, 55A ESC" autocomplete="off"></label>
+<label class="f"><span>Receiver</span><select class="s" data-d="rx"><option value="">—</option><option>ELRS</option><option>TBS Crossfire</option><option>TBS Tracer</option><option>Other</option></select></label>
+<div class="f"><span>Motors</span><div class="mot"><input class="t" data-d="msize" placeholder="size, e.g. 2207" aria-label="Motor size" autocomplete="off"><input class="t" data-d="kv" inputmode="numeric" placeholder="KV, e.g. 1950" aria-label="Motor KV" autocomplete="off"></div></div>
+<label class="f"><span>Dry weight (g)</span><input class="t" data-d="weight" inputmode="numeric" placeholder="e.g. 420" autocomplete="off"></label>
+<label class="f"><span>Props</span><input class="t" data-d="props" placeholder="e.g. 5.1 x 4.3 tri-blade" autocomplete="off"></label>
+<label class="f"><span>Battery</span><input class="t" data-d="batt" placeholder="e.g. 6S 1100 mAh" autocomplete="off"></label>
+<label class="f"><span>Video</span><input class="t" data-d="video" placeholder="e.g. DJI O4 Pro" autocomplete="off"></label>
+<div class="f dphoto"><span>Photo</span><div class="ph"><img id="dImg" hidden alt="Drone photo"><label class="btn" id="dAdd">Add photo<input type="file" id="dFile" accept="image/*" hidden></label><button class="btn" id="dDel" hidden>Remove</button></div></div>
+<label class="f dn"><span>Notes</span><input class="t" data-d="notes" placeholder="anything else worth knowing" autocomplete="off"></label>
+</div>
+<div class="dact">
+  <button class="btn pri" id="bSave">Save drone</button>
+  <button class="btn" id="bImport">Load from log / diff</button>
+  <button class="btn" id="bDiff">Export diff</button>
+  <button class="btn pro-only" id="bHist">History</button>
+  <button class="btn pro-only" id="bBase">Set as baseline</button>
+  <span class="msg" id="saveMsg"></span>
+  <span style="flex:1"></span>
+  <button class="btn" id="bNew">New drone</button>
+</div>
+</details>
+<nav class="tabs" id="tabs"></nav>
+<div class="base" id="baseInfo"></div>
+
+
+<style>
+main{padding:12px max(3vw,12px);display:grid;gap:14px}
+.cols{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.col{display:grid;gap:14px}
+.box{background:var(--box);border:1px solid var(--line);border-radius:12px;padding:14px}
+.box>h3{margin:0 0 10px;font-size:14px;font-weight:700}
+.grp{font-weight:600;font-size:13px;margin:12px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.grp:first-child,.box>h3+.grp{margin-top:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding-left:12px;margin-bottom:6px}
+.f{display:flex;flex-direction:column;gap:3px;border-radius:8px;padding:2px}
+.f>span{font-size:12px;color:var(--dim);white-space:nowrap}
+.f.chg{background:var(--chg);box-shadow:0 0 0 1px var(--y)}
+.f[data-was]::after{content:attr(data-was);font-size:11px;color:var(--was);font-weight:600;white-space:nowrap;text-align:center}
+.sl b[data-was]::after{content:attr(data-was);display:block;font-size:10px;color:var(--was);font-weight:600}
+input.n{width:76px;height:36px;border:1px solid var(--line);border-radius:7px;background:var(--box2);padding:0 8px;font-size:16px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+input.n:disabled,select:disabled{opacity:.45}
+select.s{height:36px;border:1px solid var(--line);border-radius:7px;background:var(--box2);padding:0 6px;font-size:14px;min-width:96px}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0}
+.tg{position:relative;width:44px;height:26px;flex:none;border-radius:13px;border:0;background:var(--line);cursor:pointer;transition:background .15s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.tg.on{background:var(--y)}.tg.on::after{left:21px}
+.tg.chg{box-shadow:0 0 0 2px var(--chg),0 0 0 3px var(--y)}
+</style>
+<main id="main"></main>
+
+<style>
+.sl{display:grid;grid-template-columns:150px 46px minmax(0,1fr);gap:10px;align-items:center;padding:5px 4px;border-radius:8px}
+.sl .lb{text-align:right;font-size:12.5px;line-height:1.25}.sl .lb small{display:block;color:var(--dim);font-style:italic}
+.sl b{text-align:center;font-variant-numeric:tabular-nums}
+.sl.dis{opacity:.45}.sl.chg{background:var(--chg)}
+.old{grid-column:3;position:relative;height:12px;margin-top:-8px}.sl.flt .old{grid-column:4}
+.old::before,.old::after{content:"";position:absolute;top:5px;height:2px;left:8px;border-radius:1px;background:var(--was)}
+.old::before{right:8px;opacity:.3}.old::after{width:calc((100% - 16px) * var(--f,0))}
+.old i{position:absolute;top:1px;width:10px;height:10px;border-radius:50%;background:var(--was);left:calc(8px + (100% - 16px) * var(--f,0));transform:translateX(-50%)}
+.sl.flt{grid-template-columns:44px 150px 46px minmax(0,1fr)}.sl.flt .lb{text-align:left}
+input[type=range]{width:100%;accent-color:var(--y);height:28px}
+.scale{display:grid;grid-template-columns:150px 46px minmax(0,1fr);gap:10px;font-size:11px;color:var(--dim)}
+.scale div{display:flex;justify-content:space-between}
+.scale.flt{grid-template-columns:44px 150px 46px minmax(0,1fr)}
+@media(max-width:600px){.sl{grid-template-columns:118px 40px minmax(0,1fr);gap:6px}.scale{grid-template-columns:118px 40px minmax(0,1fr);gap:6px}.sl.flt,.scale.flt{grid-template-columns:44px minmax(0,1fr) 40px}.sl.flt input[type=range],.sl.flt .old{grid-column:1/-1}.scale.flt{display:none}}
+.pt{display:grid;grid-template-columns:54px repeat(5,minmax(0,1fr));gap:6px;align-items:center}
+.pt .h{font-size:11.5px;text-align:center;color:var(--dim)}.pt .h b{color:var(--ink)}
+.ax{color:#fff;font-weight:700;font-size:11.5px;text-align:center;border-radius:6px;padding:4px 0}
+.pt input.n{width:100%}
+.pt .f{padding:0}
+.rt{grid-template-columns:70px repeat(4,minmax(0,1fr))}
+.mv{text-align:right;padding-right:8px;font-variant-numeric:tabular-nums;font-weight:600}
+.warn{font-size:12px;color:var(--dim);margin-top:8px}
+.pt .sh{display:none}
+@media(max-width:700px){.top{position:static}.pt{grid-template-columns:48px repeat(5,minmax(0,1fr));gap:4px}.rt{grid-template-columns:62px repeat(4,minmax(0,1fr))}.pt input.n{padding:0 3px;text-align:center;font-size:16px}.pt .lg{display:none}.pt .sh{display:inline}.ax{font-size:10.5px}.tabs button{padding:10px 8px;font-size:13px}}
+</style>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--box) 92%,transparent);border-top:1px solid var(--line);backdrop-filter:blur(8px);z-index:30}
+.bar .btn{height:46px;font-size:15px;padding:0 18px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:4vh 12px}
+.dlg.open{display:flex}
+.card{background:var(--box);border:1px solid var(--line);border-radius:14px;width:min(860px,100%);padding:16px;display:grid;gap:12px}
+.card h2{margin:0;font-size:17px}
+.card .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#141414;-webkit-touch-callout:default}
+.card textarea{width:100%;min-height:260px;border:1px solid var(--line);border-radius:8px;background:var(--box2);color:var(--ink);font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px}
+.msg{font-size:13px;color:var(--dim)}.msg.ok{color:var(--yd);font-weight:600}
+.list{display:grid;gap:6px;max-height:50vh;overflow:auto}
+.it{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.it div{flex:1}.it small{color:var(--dim);display:block}
+.txt{flex:1;min-width:200px;height:40px;border:1px solid var(--line);border-radius:8px;background:var(--box2);padding:0 10px;font-size:16px;color:var(--ink)}
+.own{font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:6px;border:1px solid var(--line);color:var(--dim)}
+.fin{background:var(--y);color:#111;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:6px}
+</style>
+<div class="bar"><button class="btn pri" id="bShot">Screenshot</button><button class="btn" id="bAll">Screenshot all</button><button class="btn" id="bCli">CLI</button></div>
+
+<div class="dlg" id="dShot"><div class="card">
+  <div class="acts"><h2 style="margin-right:auto">Screenshot ready</h2><button class="btn" data-close>Close</button></div>
+  <div class="acts"><button class="btn pri" id="sCopy">Copy image</button><button class="btn" id="sSave" hidden>Save PNG</button><label class="msg"><input type="checkbox" id="sHl" checked> highlight changes</label><label class="msg"><input type="checkbox" id="sBa" checked> show before → after</label></div>
+  <div class="msg" id="sMsg"></div>
+  <img id="sImg" alt="Preview of the setup screenshot">
+</div></div>
+
+<div class="dlg" id="dAbout"><div class="card">
+  <div class="acts"><h2 style="margin-right:auto">About Drone Tune Book</h2><button class="btn" data-close>Close</button></div>
+  <div class="about">
+    <p><b>Drone Tune Book v1.3</b> by IMFPV. Copyright © 2026 IMFPV.</p>
+    <p>This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GNU General Public License</a> for details.</p>
+    <p>The source code is published next to the app downloads.</p>
+    <h3>Credits</h3>
+    <ul>
+      <li><b>Betaflight</b> firmware: simplified tuning slider formulas, default values and ranges are derived from its source code. GPL-3.0-or-later.</li>
+      <li><b>Betaflight Configurator</b>: field labels and their translations come from its language files. GPL-3.0.</li>
+      <li><b>Inter</b> font by Rasmus Andersson and the Inter Project Authors. SIL Open Font License 1.1.</li>
+      <li>Desktop app built with <b>Electron</b> (MIT) and Chromium (see the license files included with the app).</li>
+    </ul>
+    <p class="dim">Drone Tune Book is an independent tool. It is not affiliated with, endorsed by or supported by the Betaflight project. Betaflight is the name of the Betaflight project and is used here only to say which firmware versions the tool works with. The IMFPV name and logo belong to IMFPV and are not covered by the GPL.</p>
+    <p class="dim">Always check the values on your own drone before flying. You use this tool at your own risk.</p>
+  </div>
+</div></div>
+
+<div class="dlg" id="dCli"><div class="card">
+  <div class="acts"><h2 style="margin-right:auto">CLI commands</h2><button class="btn" data-close>Close</button></div>
+  <div class="acts"><button class="btn pri" id="cCopy">Copy</button><button class="btn" id="cSave">Save .txt</button><label class="msg"><input type="checkbox" id="cOnly" checked> only values that differ from the baseline</label></div>
+  <div class="msg" id="cMsg">Paste into the Betaflight CLI tab: they change the active PID profile and rate profile, then save.</div>
+  <textarea id="cTxt" readonly></textarea>
+</div></div>
+
+<div class="dlg" id="dImp"><div class="card">
+  <div class="acts"><h2 style="margin-right:auto">Import the client's setup</h2><button class="btn" data-close>Close</button></div>
+  <div class="grp">From a blackbox log</div>
+  <div class="msg">Pick the client's log (.bbl, .bfl or .txt): its header holds the whole PID, rate and filter setup of that flight. It becomes the baseline, so the screenshot shows before → after.</div>
+  <div class="acts"><input type="file" id="lFile" accept=".bbl,.bfl,.txt,.BBL,.BFL,.TXT"><select class="s" id="lPick" hidden></select><button class="btn pri" id="lGo" hidden>Import log</button></div>
+  <div class="msg" id="lInfo"></div>
+  <div class="grp">From a CLI diff</div>
+  <div class="msg">Paste the <b>diff all</b> (or <b>diff</b>) output the client sent you. The active PID profile and rate profile are loaded; anything not in it stays at the Betaflight default. The result becomes the baseline, so your changes show highlighted.</div>
+  <textarea id="iTxt" placeholder="# diff all&#10;# Betaflight / STM32H743 (SH74) 2026.12.2 ...&#10;set gyro_lpf1_static_hz = 0&#10;..."></textarea>
+  <div class="acts"><button class="btn pri" id="iGo">Import diff</button><span class="msg" id="iMsg"></span></div>
+</div></div>
+
+<div class="dlg" id="dHist"><div class="card">
+  <div class="acts"><h2 style="margin-right:auto">Tuning history</h2><button class="btn" data-close>Close</button></div>
+  <div class="msg" id="hInfo"></div>
+  <div class="acts"><input type="text" class="txt" id="hNote" placeholder="Note, e.g. more D for propwash" autocomplete="off"><button class="btn pri" id="hAdd">Add as step</button></div>
+  <div class="msg">Saves the current before → after as a step and saves the sheet. The new values then become the baseline for the next step.</div>
+  <div class="list" id="hList"></div>
+  <div class="acts"><button class="btn pri" id="hReport">Tuning report</button><button class="btn" id="hCopy">Copy changelog</button><span class="msg" id="hMsg"></span></div>
+</div></div>
+
+<div class="dlg" id="dLoad"><div class="card">
+  <div class="acts"><h2 style="margin-right:auto"><span class="pro-only">Tuning database</span><span class="hobby-only">My drones</span></h2><button class="btn" data-close>Close</button></div>
+  <div class="acts"><span class="seg pro-only" id="lOwn"><button data-f="all" class="on">All</button><button data-f="mine">My drones</button><button data-f="client">Clients</button></span><input type="search" class="txt" id="lFind" placeholder="Search frame, tune, motors…" autocomplete="off"></div>
+  <div class="acts"><button class="btn" id="lExp">Export all</button><label class="btn" style="display:inline-flex;align-items:center">Import file<input type="file" id="lImp" accept=".json,application/json" hidden></label><span class="msg" id="lIo"></span></div>
+  <div class="msg" id="lMsg"></div>
+  <div class="list" id="lList"></div>
+</div></div>
+
+<script>
+/*CORE*/
+const LBL = /*LABELS*/;
+</script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const pref = (() => { try { return JSON.parse(localStorage.getItem("imfpv-pref") || "{}"); } catch (e) { return {}; } })();
+const savePref = () => { try { localStorage.setItem("imfpv-pref", JSON.stringify({ version: meta.version, lang: meta.lang, tab: meta.tab, mode: meta.mode })); } catch (e) {} };
+
+const meta = { mode: pref.mode || "hobby", owner: "mine", name: "", tune: "", step: null, drone: {}, version: pref.version || "2026.12", lang: pref.lang || "en", tab: pref.tab || "pid", baseLabel: "Betaflight defaults" };
+let S = sheetDefaults(meta.version);
+let B = bfDefaults(meta.version);
+const prev = { itermRelax: 1, ag: 80, vbat: 100, thr: 100, gyroStatic: 100, gyroDynMin: 200, gyroDynMax: 500, gyroMode: 1, gyroL2: 250, n1: [400, 300], n2: [400, 300], rpm: 1, dn: 3, dtStatic: 100, dtDynMin: 100, dtDynMax: 250, dtMode: 1, dtL2: 250, dtN: [260, 160], yaw: 100 };
+
+// ---------- labels ----------
+const t = (k) => (LBL[meta.lang] && LBL[meta.lang][k]) || LBL.en[k] || k;
+const plain = (h) => h.replace(/<[^>]+>/g, "");
+const split2 = (k) => { const p = t(k).split(/<br\s*\/?>/i); return [plain(p[0]), p[1] ? plain(p[1]) : ""]; };
+
+// ---------- field specs: [min, max, step, scale(raw/scale = shown), decimals] ----------
+const SPEC = {};
+const sp = (keys, v) => keys.split(" ").forEach((k) => (SPEC[k] = v));
+sp("simplified_d_gain simplified_pi_gain simplified_feedforward_gain simplified_d_max_gain simplified_i_gain simplified_pitch_d_gain simplified_pitch_pi_gain simplified_master_multiplier", [0, 2, 0.05, 100, 2]);
+sp("simplified_gyro_filter_multiplier simplified_dterm_filter_multiplier", [0.1, 2, 0.05, 100, 2]);
+sp("p_roll i_roll d_roll p_pitch i_pitch d_pitch p_yaw i_yaw d_yaw d_max_roll d_max_pitch d_max_yaw", [0, 250, 1, 1, 0]);
+sp("f_roll f_pitch f_yaw", [0, 1000, 1, 1, 0]);
+sp("angle_p_gain", [0, 200, 1, 1, 0]); sp("horizon_level_strength", [0, 100, 1, 1, 0]); sp("horizon_limit_sticks", [10, 200, 1, 1, 0]); sp("angle_limit", [10, 80, 1, 1, 0]);
+sp("feedforward_jitter_factor", [0, 20, 1, 1, 0]); sp("feedforward_smooth_factor", [0, 95, 1, 1, 0]); sp("feedforward_boost", [0, 50, 1, 1, 0]); sp("feedforward_max_rate_limit", [0, 150, 1, 1, 0]); sp("feedforward_transition", [0, 1, 0.01, 100, 2]);
+sp("tpa_rate", [0, 100, 1, 1, 0]); sp("tpa_breakpoint", [750, 2250, 10, 1, 0]);
+sp("iterm_relax_cutoff", [1, 50, 1, 1, 0]); sp("anti_gravity_gain", [0.1, 25, 0.1, 10, 1]); sp("d_max_gain", [0, 100, 1, 1, 0]); sp("d_max_advance", [0, 200, 1, 1, 0]);
+sp("throttle_boost", [0, 100, 1, 1, 0]); sp("motor_output_limit", [1, 100, 1, 1, 0]); sp("dyn_idle_min_rpm", [0, 200, 1, 1, 0]); sp("vbat_sag_compensation thrust_linear", [1, 150, 1, 1, 0]);
+sp("gyro_lpf1_static_hz gyro_lpf1_dyn_min_hz gyro_lpf1_dyn_max_hz gyro_lpf2_static_hz dterm_lpf1_static_hz dterm_lpf1_dyn_min_hz dterm_lpf1_dyn_max_hz dterm_lpf2_static_hz gyro_notch1_hz gyro_notch2_hz dterm_notch_hz", [1, 1000, 1, 1, 0]);
+sp("gyro_notch1_cutoff gyro_notch2_cutoff dterm_notch_cutoff rpm_filter_fade_range_hz", [0, 1000, 1, 1, 0]);
+sp("rpm_filter_harmonics", [1, 3, 1, 1, 0]); sp("rpm_filter_min_hz", [50, 200, 1, 1, 0]); sp("rpm_filter_q", [250, 3000, 1, 1, 0]); sp("rpm_filter_weights.0 rpm_filter_weights.1 rpm_filter_weights.2", [0, 100, 1, 1, 0]);
+sp("dyn_notch_count", [1, 5, 1, 1, 0]); sp("dyn_notch_q", [1, 1000, 1, 1, 0]); sp("dyn_notch_min_hz", [60, 250, 1, 1, 0]); sp("dyn_notch_max_hz", [200, 1000, 1, 1, 0]);
+sp("dterm_lpf1_dyn_expo", [0, 10, 1, 1, 0]); sp("yaw_lowpass_hz", [1, 500, 1, 1, 0]);
+sp("roll_rc_rate pitch_rc_rate yaw_rc_rate roll_srate pitch_srate yaw_srate", [10, 2000, 10, 0.1, 0]);
+sp("roll_expo pitch_expo yaw_expo thr_mid thr_expo", [0, 1, 0.01, 100, 2]); sp("throttle_limit_percent", [25, 100, 1, 1, 0]);
+
+const getRaw = (k, st = S) => { const [a, i] = k.split("."); return i === undefined ? st[a] : st[a][+i]; };
+const setRaw = (k, v) => { const [a, i] = k.split("."); if (i === undefined) S[a] = v; else S[a][+i] = v; };
+const shown = (k, st = S) => { const s = SPEC[k]; const v = getRaw(k, st) / s[3]; return s[4] ? v.toFixed(s[4]) : String(Math.round(v)); };
+const changed = (k) => String(getRaw(k, S)) !== String(getRaw(k, B));
+
+// ---------- state predicates ----------
+const P = {
+  pidsOff: () => !S.simplified_pids_mode,
+  rpLocked: () => S.simplified_pids_mode > 0,
+  yawLocked: () => S.simplified_pids_mode === 2,
+  gL1: () => !!(S.gyro_lpf1_static_hz || S.gyro_lpf1_dyn_min_hz), gL1dyn: () => !!S.gyro_lpf1_dyn_min_hz, gL1st: () => !S.gyro_lpf1_dyn_min_hz && !!S.gyro_lpf1_static_hz,
+  gL2: () => !!S.gyro_lpf2_static_hz, gN1: () => !!S.gyro_notch1_hz, gN2: () => !!S.gyro_notch2_hz,
+  rpm: () => !!S.rpm_filter_harmonics, dn: () => !!S.dyn_notch_count,
+  dL1: () => !!(S.dterm_lpf1_static_hz || S.dterm_lpf1_dyn_min_hz), dL1dyn: () => !!S.dterm_lpf1_dyn_min_hz, dL1st: () => !S.dterm_lpf1_dyn_min_hz && !!S.dterm_lpf1_static_hz,
+  dL2: () => !!S.dterm_lpf2_static_hz, dN: () => !!S.dterm_notch_hz, yL: () => !!S.yaw_lowpass_hz,
+  ir: () => !!S.iterm_relax, ag: () => !!S.anti_gravity_gain, vb: () => !!S.vbat_sag_compensation, tl: () => !!S.thrust_linear,
+  gSl: () => !!S.simplified_gyro_filter, dSl: () => !!S.simplified_dterm_filter,
+  gSlDis: () => !S.simplified_gyro_filter || (!S.gyro_lpf1_static_hz && !S.gyro_lpf1_dyn_min_hz && !S.gyro_lpf2_static_hz),
+  dSlDis: () => !S.simplified_dterm_filter || (!S.dterm_lpf1_static_hz && !S.dterm_lpf1_dyn_min_hz && !S.dterm_lpf2_static_hz),
+  rpm2: () => S.rpm_filter_harmonics >= 2, rpm3: () => S.rpm_filter_harmonics >= 3,
+};
+
+// ---------- builders ----------
+const num = (k, label, dis) => `<label class="f" data-w="${k}"><span>${esc(label)}</span><input class="n" type="number" inputmode="decimal" data-k="${k}" ${dis ? `data-dis="${dis}"` : ""} min="${SPEC[k][0]}" max="${SPEC[k][1]}" step="${SPEC[k][2]}"></label>`;
+const sel = (k, label, opts) => `<label class="f" data-w="${k}"><span>${esc(label)}</span><select class="s" data-k="${k}">${opts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></label>`;
+const tog = (act, label, on) => `<div class="sw"><span>${esc(label)}</span><button class="tg" data-act="${act}" data-on="${on}" role="switch" aria-label="${esc(label)}"></button></div>`;
+const show = (cond, html, cls = "row") => `<div class="${cls}" data-show="${cond}">${html}</div>`;
+const slider = (k, lk, dis) => { const [a, b] = split2(lk); return `<div class="sl" data-w="${k}" ${dis ? `data-disw="${dis}"` : ""}><div class="lb">${esc(a)}${b ? `<small>${esc(b)}</small>` : ""}</div><b data-v="${k}"></b><input type="range" data-k="${k}" ${dis ? `data-dis="${dis}"` : ""} min="${SPEC[k][0]}" max="${SPEC[k][1]}" step="${SPEC[k][2]}" aria-label="${esc(a)}"><div class="old" data-old="${k}" hidden><i></i></div></div>`; };
+const typeOpts = ["PT1", "BIQUAD", "PT2", "PT3"].map((x, i) => [i, x]);
+const modeOpts = () => [[0, t("pidTuningLowpassStatic")], [1, t("pidTuningLowpassDynamic")]];
+
+function viewPid() {
+  const ax = [["roll", "ROLL", "var(--roll)"], ["pitch", "PITCH", "var(--pitch)"], ["yaw", "YAW", "var(--yaw)"]];
+  const cell = (k, dis) => `<label class="f" data-w="${k}"><input class="n" type="number" inputmode="numeric" data-k="${k}" data-dis="${dis}" min="${SPEC[k][0]}" max="${SPEC[k][1]}" step="1" aria-label="${k}"></label>`;
+  return `<div class="cols"><div class="col">
+  <section class="box"><h3>${esc(t("pidTuningSliders"))}</h3>
+    <div class="row" style="padding:0;margin-bottom:10px">${sel("simplified_pids_mode", t("pidTuningSliderPidsMode"), [[0, t("pidTuningOptionOff")], [1, t("pidTuningOptionRP")], [2, t("pidTuningOptionRPY")]])}</div>
+    <div class="scale"><span></span><span></span><div><span>${esc(t("pidTuningSliderLow"))}</span><span>${esc(t("pidTuningSliderDefault"))}</span><span>${esc(t("pidTuningSliderHigh"))}</span></div></div>
+    ${slider("simplified_d_gain", "pidTuningDGainSlider", "pidsOff")}${slider("simplified_pi_gain", "pidTuningPIGainSlider", "pidsOff")}${slider("simplified_feedforward_gain", "pidTuningResponseSlider", "pidsOff")}
+    <hr style="border:0;border-top:1px solid var(--line);margin:6px 0">
+    ${slider("simplified_d_max_gain", "pidTuningDMaxGainSlider", "pidsOff")}${slider("simplified_i_gain", "pidTuningIGainSlider", "pidsOff")}${slider("simplified_pitch_d_gain", "pidTuningRollPitchRatioSlider", "pidsOff")}${slider("simplified_pitch_pi_gain", "pidTuningPitchPIGainSlider", "pidsOff")}${slider("simplified_master_multiplier", "pidTuningMasterSlider", "pidsOff")}
+  </section>
+  <section class="box"><div class="pt">
+    <span></span>${["pidTuningProportional", "pidTuningIntegral", "pidTuningDerivative", "pidTuningDMax", "pidTuningFeedforward"].map((k, i) => `<div class="h"><span class="lg">${t(k).replace(/<(?!\/?b>)[^>]+>/g, "")}</span><b class="sh">${["P", "I", "D", "D Max", "FF"][i]}</b></div>`).join("")}
+    ${ax.map(([a, n, c]) => { const d = a === "yaw" ? "yawLocked" : "rpLocked"; return `<div class="ax" style="background:${c}">${n}</div>${cell("p_" + a, d)}${cell("i_" + a, d)}${cell("d_" + a, d)}${cell("d_max_" + a, d)}${cell("f_" + a, d)}`; }).join("")}
+  </div><div class="warn" data-show="rpLocked">Locked fields are calculated by the sliders, as in Betaflight.</div></section>
+  <section class="box"><div class="grp">${esc(t("pidTuningAngle"))} / ${esc(t("pidTuningHorizon"))}</div>
+    <div class="row">${num("angle_p_gain", t("pidTuningAngle") + " – " + t("pidTuningStrength"))}${num("angle_limit", t("pidTuningLevelAngleLimit"))}</div>
+    <div class="row">${num("horizon_level_strength", t("pidTuningHorizon") + " – " + t("pidTuningStrength"))}${num("horizon_limit_sticks", t("pidTuningHorizon") + " – " + t("pidTuningTransition"))}</div>
+  </section>
+  </div><div class="col">
+  <section class="box"><h3>${esc(t("pidTuningPidSettings"))}</h3>
+    <div class="grp">${esc(t("pidTuningFeedforwardGroup"))}</div>
+    <div class="row">${num("feedforward_jitter_factor", t("pidTuningFeedforwardJitter"))}${num("feedforward_smooth_factor", t("pidTuningFeedforwardSmoothFactor"))}${sel("feedforward_averaging", t("pidTuningFeedforwardAveraging"), [[0, t("pidTuningOptionOff")], [1, t("pidTuningFeedforwardAveragingOption2Point")], [2, t("pidTuningFeedforwardAveragingOption3Point")], [3, t("pidTuningFeedforwardAveragingOption4Point")]])}${num("feedforward_boost", t("pidTuningFeedforwardBoost"))}${num("feedforward_max_rate_limit", t("pidTuningFeedforwardMaxRateLimit"))}${num("feedforward_transition", t("pidTuningFeedforwardTransition"))}</div>
+    <div class="grp">${esc(t("pidTuningTpaGroup"))}</div>
+    <div class="row">${sel("tpa_mode", t("pidTuningTPAMode"), [[0, t("pidTuningTPAPD")], [1, t("pidTuningTPAD")]])}${num("tpa_rate", t("pidTuningTPARate"))}${num("tpa_breakpoint", t("pidTuningTPABreakPoint"))}</div>
+    ${tog("ir", t("pidTuningItermRelax"), "ir")}
+    ${show("ir", sel("iterm_relax", t("pidTuningItermRelaxAxes"), [[1, t("pidTuningOptionRP")], [2, t("pidTuningOptionRPY")], [3, t("pidTuningItermRelaxAxesOptionRPInc")], [4, t("pidTuningItermRelaxAxesOptionRPYInc")]]) + sel("iterm_relax_type", t("pidTuningItermRelaxType"), [[0, "Gyro"], [1, t("pidTuningItermRelaxTypeOptionSetpoint")]]) + num("iterm_relax_cutoff", t("pidTuningItermRelaxCutoff")))}
+    ${tog("ag", t("pidTuningAntiGravity"), "ag")}
+    ${show("ag", num("anti_gravity_gain", t("pidTuningAntiGravityGain")))}
+    ${tog("rot", t("pidTuningItermRotation"), "rot")}
+    <div class="grp">${esc(t("pidTuningDMaxSettingTitle"))}</div>
+    <div class="row">${num("d_max_gain", t("pidTuningDMaxGain"))}${num("d_max_advance", t("pidTuningDMaxAdvance"))}</div>
+  </section>
+  <section class="box"><h3>${esc(t("pidTuningMotorSettings"))}</h3>
+    <div class="row" style="padding-left:0">${num("throttle_boost", t("pidTuningThrottleBoost"))}${num("motor_output_limit", t("pidTuningMotorOutputLimit"))}${num("dyn_idle_min_rpm", t("pidTuningIdleMinRpm"))}</div>
+    ${tog("vb", t("pidTuningVbatSagCompensation"), "vb")}${show("vb", num("vbat_sag_compensation", "%"))}
+    ${tog("tl", t("pidTuningThrustLinearization"), "tl")}${show("tl", num("thrust_linear", "%"))}
+  </section></div></div>`;
+}
+
+function viewRates() {
+  const ax = [["roll", "controlAxisRoll", "var(--roll)"], ["pitch", "controlAxisPitch", "var(--pitch)"], ["yaw", "controlAxisYaw", "var(--yaw)"]];
+  const c = (k) => `<label class="f" data-w="${k}"><input class="n" type="number" inputmode="decimal" data-k="${k}" min="${SPEC[k][0]}" max="${SPEC[k][1]}" step="${SPEC[k][2]}" aria-label="${k}"></label>`;
+  return `<div class="cols"><div class="col">
+  <section class="box"><div class="grp">${esc(t("pidTuningRatesType"))}<span class="msg">ACTUAL</span></div>
+  <div class="pt rt"><span></span>${[["pidTuningRcRateActual", "Center"], ["pidTuningRateQuickRates", "Max"], ["pidTuningRcExpoRaceflight", "Expo"], ["pidTuningMaxVel", "°/s"]].map(([k, s]) => `<div class="h"><span class="lg">${esc(t(k))}</span><b class="sh">${s}</b></div>`).join("")}
+  ${ax.map(([a, l, col]) => `<div class="ax" style="background:${col}">${esc(t(l).replace(/\s*\[.\]/, ""))}</div>${c(a + "_rc_rate")}${c(a + "_srate")}${c(a + "_expo")}<div class="mv" data-mv="${a}"></div>`).join("")}
+  </div>
+  <div class="row" style="padding:12px 0 0"><button class="btn" data-act="wob">Wobble rates 200 / 200 / 0</button><button class="btn" data-act="bfr">BF default rates</button></div>
+  </section></div><div class="col">
+  <section class="box"><div class="grp">${esc(t("pidTuningThrottleLimitType"))}</div>
+  <div class="row">${sel("throttle_limit_type", t("pidTuningThrottleLimitType"), [[0, "OFF"], [1, "SCALE"], [2, "CLIP"]])}${num("throttle_limit_percent", t("pidTuningThrottleLimitPercent"))}</div>
+  <div class="row">${num("thr_mid", t("receiverThrottleMid"))}${num("thr_expo", t("receiverThrottleExpo"))}</div>
+  </section></div></div>`;
+}
+
+function viewFilters() {
+  const fs = (act, k, lk, dis) => `<div class="sl flt" data-w="${k}" data-disw="${dis}"><button class="tg" data-act="${act}" data-on="${act}" role="switch" aria-label="${esc(t(lk))}"></button><div class="lb">${esc(t(lk))}</div><b data-v="${k}"></b><input type="range" data-k="${k}" data-dis="${dis}" min="0.1" max="2" step="0.05" aria-label="${esc(t(lk))}"><div class="old" data-old="${k}" hidden><i></i></div></div>`;
+  const hz = t("pidTuningStaticCutoffFrequency"), mn = t("pidTuningMinCutoffFrequency"), mx = t("pidTuningMaxCutoffFrequency"), ty = t("pidTuningLowpassFilterType");
+  return `<section class="box">
+    <div class="scale flt"><span></span><span></span><span></span><div><span>${esc(t("pidTuningSliderHighFiltering"))}</span><span>${esc(t("pidTuningSliderDefaultFiltering"))}</span><span>${esc(t("pidTuningSliderLowFiltering"))}</span></div></div>
+    ${fs("gsl", "simplified_gyro_filter_multiplier", "pidTuningGyroFilterSlider", "gSlDis")}${fs("dsl", "simplified_dterm_filter_multiplier", "pidTuningDTermFilterSlider", "dSlDis")}
+  </section>
+  <div class="cols"><section class="box"><h3>${esc(t("pidTuningNonProfileFilterSettings"))}</h3>
+    <div class="grp">${esc(t("pidTuningGyroLowpassFiltersGroup"))}</div>
+    ${tog("gl1", t("pidTuningGyroLowpass"), "gL1")}
+    ${show("gL1", `<label class="f" data-w="gmode"><span>${esc(t("pidTuningGyroLowpassMode"))}</span><select class="s" data-mode="g">${modeOpts().map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></label><span data-show="gL1st" class="ct">${num("gyro_lpf1_static_hz", hz, "gSl")}</span><span data-show="gL1dyn" class="ct">${num("gyro_lpf1_dyn_min_hz", mn, "gSl")}${num("gyro_lpf1_dyn_max_hz", mx, "gSl")}</span>${sel("gyro_lpf1_type", ty, typeOpts)}`)}
+    ${tog("gl2", t("pidTuningGyroLowpass2"), "gL2")}
+    ${show("gL2", num("gyro_lpf2_static_hz", hz, "gSl") + sel("gyro_lpf2_type", ty, typeOpts))}
+    <div class="grp">${esc(t("pidTuningGyroNotchFiltersGroup"))}</div>
+    ${tog("gn1", t("pidTuningGyroNotchFilter"), "gN1")}${show("gN1", num("gyro_notch1_hz", t("pidTuningCenterFrequency")) + num("gyro_notch1_cutoff", t("pidTuningCutoffFrequency")))}
+    ${tog("gn2", t("pidTuningGyroNotchFilter2"), "gN2")}${show("gN2", num("gyro_notch2_hz", t("pidTuningCenterFrequency")) + num("gyro_notch2_cutoff", t("pidTuningCutoffFrequency")))}
+    <div class="grp">${esc(t("pidTuningRpmFilterGroup"))}</div>
+    ${tog("rpm", t("pidTuningRpmFilterGroup"), "rpm")}
+    ${show("rpm", num("rpm_filter_harmonics", t("pidTuningRpmHarmonics")) + num("rpm_filter_min_hz", t("pidTuningRpmMinHz")) + num("rpm_filter_q", t("pidTuningRpmQ")))}
+    ${show("rpm", num("rpm_filter_weights.0", t("pidTuningRpmWeight").replace("{{index}}", 1)) + `<span data-show="rpm2" class="ct">${num("rpm_filter_weights.1", t("pidTuningRpmWeight").replace("{{index}}", 2))}</span><span data-show="rpm3" class="ct">${num("rpm_filter_weights.2", t("pidTuningRpmWeight").replace("{{index}}", 3))}</span>` + num("rpm_filter_fade_range_hz", t("pidTuningRpmFadeRangeHz")))}
+    <div class="grp">${esc(t("pidTuningDynamicNotchFilterGroup"))}</div>
+    ${tog("dn", t("pidTuningDynamicNotchFilterGroup"), "dn")}
+    ${show("dn", num("dyn_notch_count", t("pidTuningDynamicNotchCount")) + num("dyn_notch_q", t("pidTuningDynamicNotchQ")) + num("dyn_notch_min_hz", t("pidTuningDynamicNotchMinHz")) + num("dyn_notch_max_hz", t("pidTuningDynamicNotchMaxHz")))}
+  </section>
+  <section class="box"><h3>${esc(t("pidTuningFilterSettings"))}</h3>
+    <div class="grp">${esc(t("pidTuningDTermLowpassFiltersGroup"))}</div>
+    ${tog("dl1", t("pidTuningDTermLowpass"), "dL1")}
+    ${show("dL1", `<label class="f" data-w="dmode"><span>${esc(t("pidTuningGyroLowpassMode"))}</span><select class="s" data-mode="d">${modeOpts().map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></label><span data-show="dL1st" class="ct">${num("dterm_lpf1_static_hz", hz, "dSl")}</span><span data-show="dL1dyn" class="ct">${num("dterm_lpf1_dyn_min_hz", mn, "dSl")}${num("dterm_lpf1_dyn_max_hz", mx, "dSl")}${num("dterm_lpf1_dyn_expo", t("pidTuningDTermLowpassDynExpo"))}</span>${sel("dterm_lpf1_type", ty, typeOpts)}`)}
+    ${tog("dl2", t("pidTuningDTermLowpass2"), "dL2")}
+    ${show("dL2", num("dterm_lpf2_static_hz", hz, "dSl") + sel("dterm_lpf2_type", ty, typeOpts))}
+    <div class="grp">${esc(t("pidTuningDTermNotchFiltersGroup"))}</div>
+    ${tog("dn2", t("pidTuningDTermNotchFiltersGroup"), "dN")}${show("dN", num("dterm_notch_hz", t("pidTuningCenterFrequency")) + num("dterm_notch_cutoff", t("pidTuningCutoffFrequency")))}
+    <div class="grp">${esc(t("pidTuningYawLowpassFiltersGroup"))}</div>
+    ${tog("yl", t("pidTuningYawLowpassFiltersGroup"), "yL")}${show("yL", num("yaw_lowpass_hz", hz))}
+  </section></div>`;
+}
+
+const TABS = [["pid", "pidTuningSubTabPid", viewPid], ["rates", "pidTuningSubTabRates", viewRates], ["filter", "pidTuningSubTabFilter", viewFilters]];
+
+function render() {
+  $("#tabs").innerHTML = TABS.map(([id, lk]) => `<button data-tab="${id}" class="${meta.tab === id ? "on" : ""}">${esc(t(lk))}</button>`).join("");
+  $("#main").innerHTML = TABS.find((x) => x[0] === meta.tab)[2]();
+  document.querySelectorAll("#lang button").forEach((b) => b.classList.toggle("on", b.dataset.l === meta.lang));
+  $("#ver").value = meta.version;
+  refresh();
+}
+
+function refresh() {
+  const act = document.activeElement;
+  document.querySelectorAll("[data-k]").forEach((el) => {
+    const k = el.dataset.k;
+    if (el !== act || el.type === "range") el.value = el.tagName === "SELECT" ? getRaw(k) : el.type === "range" ? getRaw(k) / SPEC[k][3] : shown(k);
+    if (el.dataset.dis) el.disabled = P[el.dataset.dis]();
+  });
+  document.querySelectorAll("[data-v]").forEach((el) => (el.textContent = shown(el.dataset.v)));
+  document.querySelectorAll("[data-w]").forEach((el) => {
+    const k = el.dataset.w; if (k === "gmode" || k === "dmode") return;
+    const c = changed(k); el.classList.toggle("chg", c);
+    const tgt = el.classList.contains("sl") ? el.querySelector("b") : el;
+    if (!c) { delete tgt.dataset.was; return; }
+    const s = el.querySelector("select"); let w;
+    if (s) { const o = [...s.options].find((o) => +o.value === getRaw(k, B)); w = o ? o.textContent : String(getRaw(k, B)); } else w = shown(k, B);
+    tgt.dataset.was = "was " + w;
+  });
+  document.querySelectorAll("[data-old]").forEach((el) => { const k = el.dataset.old, s = SPEC[k]; el.hidden = !changed(k); el.style.setProperty("--f", Math.min(1, Math.max(0, (getRaw(k, B) / s[3] - s[0]) / (s[1] - s[0])))); });
+  document.querySelectorAll("[data-disw]").forEach((el) => el.classList.toggle("dis", P[el.dataset.disw]()));
+  document.querySelectorAll("[data-show]").forEach((el) => (el.hidden = !P[el.dataset.show]()));
+  document.querySelectorAll("[data-mode]").forEach((el) => (el.value = el.dataset.mode === "g" ? (S.gyro_lpf1_dyn_min_hz ? 1 : 0) : (S.dterm_lpf1_dyn_min_hz ? 1 : 0)));
+  const onMap = { ir: ["iterm_relax"], ag: ["anti_gravity_gain"], rot: ["iterm_rotation"], vb: ["vbat_sag_compensation"], tl: ["thrust_linear"], gsl: ["simplified_gyro_filter"], dsl: ["simplified_dterm_filter"], gL1: ["gyro_lpf1_static_hz", "gyro_lpf1_dyn_min_hz"], gL2: ["gyro_lpf2_static_hz"], gN1: ["gyro_notch1_hz"], gN2: ["gyro_notch2_hz"], rpm: ["rpm_filter_harmonics"], dn: ["dyn_notch_count"], dL1: ["dterm_lpf1_static_hz", "dterm_lpf1_dyn_min_hz"], dL2: ["dterm_lpf2_static_hz"], dN: ["dterm_notch_hz"], yL: ["yaw_lowpass_hz"] };
+  document.querySelectorAll(".tg").forEach((el) => {
+    const o = el.dataset.on, on = o === "rot" ? !!S.iterm_rotation : o === "gsl" ? P.gSl() : o === "dsl" ? P.dSl() : P[o]();
+    el.classList.toggle("on", on); el.setAttribute("aria-checked", on);
+    const ks = onMap[o] || []; el.classList.toggle("chg", ks.some((k) => !!S[k] !== !!B[k]));
+  });
+  document.querySelectorAll("[data-mv]").forEach((el) => { const a = el.dataset.mv; el.textContent = Math.max(S[a + "_rc_rate"], S[a + "_srate"]) * 10; });
+  const n = Object.keys(S).filter((k) => String(S[k]) !== String(B[k])).length;
+  $("#baseInfo").innerHTML = `<i></i>highlighted = differs from <b>${esc(meta.baseLabel)}</b> · ${n} ${n === 1 ? "value changed" : "values changed"}`;
+}
+
+function recompute(what) {
+  if (what === "p") applySimplifiedPids(S);
+  if (what === "g") applySimplifiedGyro(S);
+  if (what === "d") applySimplifiedDterm(S);
+}
+
+// ---------- drone info ----------
+const DRONE = [["frame", "Frame"], ["elec", "Electronics"], ["rx", "Receiver"], ["motors", "Motors"], ["weight", "Dry weight"], ["props", "Props"], ["batt", "Battery"], ["video", "Video"], ["notes", "Notes"]];
+const motorStr = (d) => { const s = String(d.msize || "").trim(), k = String(d.kv || "").trim().replace(/\s*kv$/i, ""); return s || k ? [s, k ? k + "KV" : ""].filter(Boolean).join(" ") : String(d.motors || "").trim(); };
+const droneVal = (k) => { if (k === "motors") return motorStr(meta.drone); const v = (meta.drone[k] || "").trim(); if (k === "frame" && v === (meta.name || "").trim()) return ""; return v && k === "weight" && /^\d+([.,]\d+)?$/.test(v) ? v + " g" : v; };
+const droneSummary = () => DRONE.filter(([k]) => k !== "notes").map(([k]) => droneVal(k)).filter(Boolean).join(" · ");
+function syncDrone() {
+  document.querySelectorAll("[data-d]").forEach((el) => { if (el !== document.activeElement) el.value = meta.drone[el.dataset.d] || ""; });
+  $("#dSum").textContent = droneSummary() || "electronics, receiver, motors, weight, props…";
+  const ph = meta.drone.photo || "";
+  $("#dImg").hidden = !ph; $("#dDel").hidden = !ph; if (ph) $("#dImg").src = ph; else $("#dImg").removeAttribute("src");
+  $("#dAdd").firstChild.textContent = ph ? "Change photo" : "Add photo";
+  DRONE_IMG.src = ph || "";
+}
+function syncOwner() {
+  document.querySelectorAll("#own button").forEach((b) => b.classList.toggle("on", b.dataset.o === meta.owner));
+  const cl = meta.mode === "pro" && meta.owner === "client";
+  $("#nameLbl").textContent = cl ? "Client / frame" : "Frame";
+  $("#name").placeholder = cl ? "e.g. Marco – 5\" freestyle" : "e.g. AOS 10UL";
+}
+const ownerLabel = (o) => (o === "mine" ? "My drone" : "Client");
+function applyMode() {
+  const pro = meta.mode === "pro";
+  document.body.classList.toggle("pro", pro);
+  document.querySelectorAll("#mode button").forEach((b) => b.classList.toggle("on", b.dataset.m === meta.mode));
+  $("#bLoad").textContent = pro ? "Database" : "My drones";
+  $("#qFind").placeholder = pro ? "Search drones and clients…" : "Search your drones…";
+  $("#hFind").placeholder = pro ? "Find a drone or client…" : "Find a drone…";
+  $("#hTag").textContent = pro ? "Tuning sheets, history and reports for your drones and your clients’ drones." : "Your drones, their setup and their tune, ready to share.";
+  $("#modeTip").textContent = pro ? "clients, tune history and reports" : "for your own drones";
+  if (!pro) { const o = $("#lOwn [data-f=all]"); if (o) o.click && document.querySelectorAll("#lOwn button").forEach((x) => x.classList.toggle("on", x === o)); }
+  syncOwner();
+}
+const DRONE_IMG = new Image();
+$("#dFile").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const url = URL.createObjectURL(f), im = new Image(); im.src = url; await im.decode();
+    const s = Math.min(1, 640 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas");
+    cv.width = Math.round(im.naturalWidth * s); cv.height = Math.round(im.naturalHeight * s);
+    cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+    meta.drone.photo = cv.toDataURL("image/jpeg", 0.78); syncDrone();
+  } catch (err) { flash("Couldn't read that image"); }
+  e.target.value = "";
+};
+$("#dDel").onclick = () => { delete meta.drone.photo; syncDrone(); };
+// ---------- events ----------
+document.addEventListener("input", (e) => {
+  const el = e.target;
+  if (el.dataset.d) { meta.drone[el.dataset.d] = el.value; $("#dSum").textContent = droneSummary() || "electronics, receiver, motors, weight, props…"; return; }
+  if (el.type === "range" && el.dataset.k) {
+    meta.step = null;
+    setRaw(el.dataset.k, Math.round(+el.value * SPEC[el.dataset.k][3]));
+    recompute(el.dataset.k.startsWith("simplified_gyro") ? "g" : el.dataset.k.startsWith("simplified_dterm") ? "d" : "p");
+    refresh();
+  }
+});
+document.addEventListener("change", (e) => {
+  const el = e.target;
+  if (el.dataset.d) { meta.drone[el.dataset.d] = el.value; syncDrone(); return; }
+  if (el.id === "ver") { meta.version = el.value; B = meta.baseLabel === "Betaflight defaults" ? bfDefaults(meta.version) : B; savePref(); refresh(); return; }
+  if (el.id === "name") { meta.name = el.value; return; }
+  if (el.dataset.mode) { setMode(el.dataset.mode, +el.value); recompute(el.dataset.mode); refresh(); return; }
+  const k = el.dataset.k; if (!k || el.type === "range") return;
+  meta.step = null;
+  if (el.tagName === "SELECT") { setRaw(k, +el.value); if (k === "simplified_pids_mode") applySimplifiedPids(S); refresh(); return; }
+  const s = SPEC[k]; let v = parseFloat(String(el.value).replace(",", "."));
+  if (!Number.isFinite(v)) { refresh(); return; }
+  v = Math.min(s[1], Math.max(s[0], Math.round(v / s[2]) * s[2]));
+  setRaw(k, Math.round(v * s[3]));
+  if (k === "rpm_filter_harmonics") for (let i = 0; i < 3; i++) if (S.rpm_filter_weights[i] === 0 && i < v) S.rpm_filter_weights[i] = 100;
+  if (/^gyro_lpf/.test(k)) recompute("g"); if (/^dterm_lpf/.test(k)) recompute("d");
+  refresh();
+});
+$("#name").addEventListener("input", (e) => (meta.name = e.target.value));
+$("#tune").addEventListener("input", (e) => (meta.tune = e.target.value));
+
+function setMode(w, dyn) {
+  const g = w === "g", st = g ? "gyro_lpf1_static_hz" : "dterm_lpf1_static_hz", mn = g ? "gyro_lpf1_dyn_min_hz" : "dterm_lpf1_dyn_min_hz", mx = g ? "gyro_lpf1_dyn_max_hz" : "dterm_lpf1_dyn_max_hz", p = g ? "gyro" : "dt";
+  if (dyn) { if (S[st]) prev[p + "Static"] = S[st]; S[st] = 0; if (!S[mn]) { S[mn] = prev[p + "DynMin"]; S[mx] = prev[p + "DynMax"]; } }
+  else { if (S[mn]) { prev[p + "DynMin"] = S[mn]; prev[p + "DynMax"] = S[mx]; } S[mn] = 0; S[mx] = 0; if (!S[st]) S[st] = prev[p + "Static"]; }
+}
+function toggleLpf1(w) {
+  const g = w === "g", st = g ? "gyro_lpf1_static_hz" : "dterm_lpf1_static_hz", mn = g ? "gyro_lpf1_dyn_min_hz" : "dterm_lpf1_dyn_min_hz", mx = g ? "gyro_lpf1_dyn_max_hz" : "dterm_lpf1_dyn_max_hz", p = g ? "gyro" : "dt";
+  if (S[st] || S[mn]) { prev[p + "Mode"] = S[mn] ? 1 : 0; if (S[mn]) { prev[p + "DynMin"] = S[mn]; prev[p + "DynMax"] = S[mx]; } else prev[p + "Static"] = S[st]; S[st] = 0; S[mn] = 0; S[mx] = 0; }
+  else if (prev[p + "Mode"]) { S[mn] = prev[p + "DynMin"]; S[mx] = prev[p + "DynMax"]; S[st] = 0; } else { S[st] = prev[p + "Static"]; }
+}
+const flip = (k, pk, def) => { if (S[k]) { prev[pk] = S[k]; S[k] = 0; } else S[k] = prev[pk] || def; };
+const flip2 = (a, b, pk) => { if (S[a]) { prev[pk] = [S[a], S[b]]; S[a] = 0; S[b] = 0; } else { S[a] = prev[pk][0]; S[b] = prev[pk][1]; } };
+const ACT = {
+  ir: () => flip("iterm_relax", "itermRelax", 1), ag: () => flip("anti_gravity_gain", "ag", 80), rot: () => (S.iterm_rotation = S.iterm_rotation ? 0 : 1),
+  vb: () => flip("vbat_sag_compensation", "vbat", 100), tl: () => flip("thrust_linear", "thr", 100),
+  gsl: () => { S.simplified_gyro_filter = S.simplified_gyro_filter ? 0 : 1; recompute("g"); },
+  dsl: () => { S.simplified_dterm_filter = S.simplified_dterm_filter ? 0 : 1; recompute("d"); },
+  gl1: () => { toggleLpf1("g"); recompute("g"); }, dl1: () => { toggleLpf1("d"); recompute("d"); },
+  gl2: () => { flip("gyro_lpf2_static_hz", "gyroL2", 250); recompute("g"); }, dl2: () => { flip("dterm_lpf2_static_hz", "dtL2", 250); recompute("d"); },
+  gn1: () => flip2("gyro_notch1_hz", "gyro_notch1_cutoff", "n1"), gn2: () => flip2("gyro_notch2_hz", "gyro_notch2_cutoff", "n2"), dn2: () => flip2("dterm_notch_hz", "dterm_notch_cutoff", "dtN"),
+  rpm: () => flip("rpm_filter_harmonics", "rpm", 1), dn: () => flip("dyn_notch_count", "dn", 3), yl: () => flip("yaw_lowpass_hz", "yaw", 100),
+  wob: () => ["roll", "pitch", "yaw"].forEach((a) => { S[a + "_rc_rate"] = 20; S[a + "_srate"] = 20; S[a + "_expo"] = 0; }),
+  bfr: () => { const d = bfDefaults(meta.version); RATE_PROFILE_KEYS.forEach((k) => (S[k] = d[k])); },
+};
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.act) { meta.step = null; ACT[b.dataset.act](); refresh(); return; }
+  if (b.dataset.tab) { meta.tab = b.dataset.tab; savePref(); render(); return; }
+  if (b.dataset.l) { meta.lang = b.dataset.l; savePref(); render(); return; }
+  if (b.dataset.o) { meta.owner = b.dataset.o; syncOwner(); return; }
+  if (b.dataset.m) { meta.mode = b.dataset.m; savePref(); applyMode(); renderHome(); return; }
+  if (b.hasAttribute("data-close")) b.closest(".dlg").classList.remove("open");
+});
+document.querySelectorAll(".dlg").forEach((d) => d.addEventListener("click", (e) => { if (e.target === d) d.classList.remove("open"); }));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll(".dlg.open").forEach((d) => d.classList.remove("open")); });
+const open = (id) => $(id).classList.add("open");
+
+// ---------- base / new ----------
+$("#bBase").onclick = () => { B = clone(S); const d = new Date(); meta.baseLabel = `baseline set at ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; refresh(); };
+$("#bNew").onclick = () => { $("#saveMsg").textContent = ""; S = sheetDefaults(meta.version); B = bfDefaults(meta.version); meta.baseLabel = "Betaflight defaults"; meta.name = ""; meta.tune = ""; meta.step = null; meta.drone = {}; syncDrone(); meta.owner = "mine"; syncOwner(); HIST = []; finalStep = null; curId = null; $("#name").value = ""; $("#tune").value = ""; refresh(); };
+
+// ---------- import diff ----------
+$("#bImport").onclick = () => { $("#iMsg").textContent = ""; open("#dImp"); };
+$("#iGo").onclick = () => {
+  const txt = $("#iTxt").value; if (!txt.trim()) { $("#iMsg").textContent = "Paste the diff first."; return; }
+  const v = detectVersion(txt), ok = v === "2025.12" || v === "2026.12";
+  if (ok) meta.version = v;
+  const r = parseDiff(txt, meta.version);
+  S = r.state; B = clone(S); meta.baseLabel = "imported diff";
+  render(); goEdit(); $("#dImp").classList.remove("open");
+  $("#baseInfo").innerHTML += ` · imported ${r.count} values (PID profile ${r.pidProfile + 1}, rate profile ${r.rateProfile + 1}${v ? ", BF " + esc(v) : ""})${v && !ok ? ` · <b>warning: BF ${esc(v)} has different names and defaults, check the values (using ${meta.version} defaults)</b>` : ""}`;
+};
+
+// ---------- import blackbox log ----------
+let logBytes = null, logOffs = [];
+$("#lFile").onchange = async (e) => {
+  const f = e.target.files[0]; $("#lInfo").textContent = ""; $("#lPick").hidden = $("#lGo").hidden = true; if (!f) return;
+  $("#lInfo").textContent = "Reading…";
+  try {
+    logBytes = new Uint8Array(await f.arrayBuffer()); logOffs = findLogs(logBytes);
+    if (!logOffs.length) { $("#lInfo").textContent = "No Betaflight log header found in this file."; return; }
+    $("#lPick").innerHTML = logOffs.map((o, i) => { const h = readHeader(logBytes, o); const d = (h["Log start datetime"] || "").replace("T", " ").slice(0, 16); return `<option value="${i}">Log ${i + 1}${h["Craft name"] ? " · " + esc(h["Craft name"]) : ""}${d && !d.startsWith("0000") ? " · " + esc(d) : ""}</option>`; }).join("");
+    $("#lPick").value = logOffs.length - 1; $("#lPick").hidden = logOffs.length < 2; $("#lGo").hidden = false;
+    $("#lInfo").textContent = `${logOffs.length} ${logOffs.length === 1 ? "log" : "logs"} in ${f.name}` + (logOffs.length > 1 ? " — the last one is selected (most recent setup)." : ".");
+  } catch (err) { $("#lInfo").textContent = "Couldn't read this file."; }
+};
+$("#lGo").onclick = () => {
+  const i = +$("#lPick").value || 0, h = readHeader(logBytes, logOffs[i]), v = headerVersion(h), ok = v === "2025.12" || v === "2026.12";
+  if (ok) meta.version = v;
+  const r = stateFromHeader(h, meta.version);
+  S = r.state; B = clone(S);
+  const craft = h["Craft name"] || "";
+  meta.baseLabel = "log" + (craft ? " " + craft : "") + (logOffs.length > 1 ? " #" + (i + 1) : "");
+  if (craft && !meta.name) { meta.name = craft; $("#name").value = craft; }
+  render(); goEdit(); $("#dImp").classList.remove("open"); $("#lFile").value = ""; $("#lPick").hidden = $("#lGo").hidden = true; $("#lInfo").textContent = "";
+  $("#baseInfo").innerHTML += ` · read ${r.count} values from the log${v ? " (BF " + esc(v) + ")" : ""}${v && !ok ? ` · <b>warning: BF ${esc(v)} has different names and defaults, check the values (using ${meta.version} defaults)</b>` : ""}`;
+};
+
+// ---------- tuning history ----------
+const fmtDate = (ms) => { const d = new Date(ms); return d.toLocaleDateString("en-GB") + " " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); };
+const KEYS = () => [...MASTER_KEYS, ...PID_PROFILE_KEYS, ...RATE_PROFILE_KEYS];
+function renderHist() {
+  $("#hInfo").innerHTML = `${meta.name ? "<b>" + esc(meta.name) + "</b>" : "No client name"}${meta.tune ? " · " + esc(meta.tune) : ""} · ${HIST.length} ${HIST.length === 1 ? "step" : "steps"} · final: ${finalStep ? "step " + finalStep : "not set"}`;
+  const n = KEYS().filter((k) => String(S[k]) !== String(B[k])).length;
+  $("#hAdd").disabled = !n; $("#hAdd").textContent = n ? `Add as step ${HIST.length + 1} (${n} ${n === 1 ? "change" : "changes"})` : "No changes to log";
+  $("#hList").innerHTML = HIST.length ? HIST.slice().reverse().map((s) => `<div class="it"><div><b>Step ${s.n}</b>${finalStep === s.n ? '<span class="fin">FINAL</span>' : ""}${s.note ? " · " + esc(s.note) : ""}<small>${esc(fmtDate(s.at))} · ${s.changes.length} ${s.changes.length === 1 ? "change" : "changes"} vs ${esc(s.baseLabel)}</small></div><button class="btn" data-view="${s.n}">View</button><button class="btn" data-fin="${s.n}">${finalStep === s.n ? "Unmark" : "Final"}</button></div>`).join("") : '<div class="msg">No steps yet. Make your changes, then "Add as step".</div>';
+}
+$("#bHist").onclick = () => { $("#hMsg").textContent = ""; renderHist(); open("#dHist"); };
+$("#hAdd").onclick = async () => {
+  const ch = KEYS().filter((k) => String(S[k]) !== String(B[k])).map((k) => [k, fmtVal(k, B[k]), fmtVal(k, S[k])]);
+  if (!ch.length) return;
+  const n = HIST.length + 1;
+  HIST.push({ n, at: Date.now(), note: $("#hNote").value.trim(), baseLabel: meta.baseLabel, B: clone(B), S: clone(S), changes: ch });
+  $("#hNote").value = ""; B = clone(S); meta.baseLabel = "step " + n; meta.step = null;
+  refresh(); renderHist();
+  try { const where = await saveSheet(); $("#hMsg").textContent = `Step ${n} logged, sheet saved ${where}.`; } catch (e) { $("#hMsg").textContent = `Step ${n} logged, but the sheet couldn't be saved: ` + e.message; }
+};
+$("#hList").onclick = async (e) => {
+  const v = e.target.closest("[data-view]"), f = e.target.closest("[data-fin]");
+  if (v) { const s = HIST.find((x) => x.n === +v.dataset.view); S = clone(s.S); B = clone(s.B); meta.baseLabel = s.baseLabel; meta.step = "Step " + s.n + (finalStep === s.n ? " · final" : ""); render(); $("#dHist").classList.remove("open"); flash(`Viewing step ${s.n}: screenshot it, or "Set as baseline" to continue from here`); }
+  if (f) { const n = +f.dataset.fin; finalStep = finalStep === n ? null : n; renderHist(); try { await saveSheet(); $("#hMsg").textContent = finalStep ? `Step ${n} marked as the final tune.` : "Final tune unmarked."; } catch (err) {} }
+};
+function changelog() {
+  const L = [`Drone Tune Book · Tuning report — ${meta.mode === "pro" ? ownerLabel(meta.owner) + ": " : ""}${meta.name || "Untitled"}${meta.tune ? " — " + meta.tune : ""}`, `Betaflight ${meta.version}`];
+  for (const [k, l] of DRONE) if (droneVal(k)) L.push(`${l}: ${droneVal(k)}`);
+  L.push("");
+  for (const s of HIST) { L.push(`Step ${s.n}${finalStep === s.n ? " (FINAL)" : ""} — ${fmtDate(s.at)}${s.note ? " — " + s.note : ""}`); for (const [k, a, b] of s.changes) L.push(`  ${k}: ${a} → ${b}`); L.push(""); }
+  if (!HIST.length) L.push("No steps logged yet.");
+  return L.join("\n");
+}
+$("#hReport").onclick = () => {
+  if (!HIST.length) { $("#hMsg").textContent = "Log at least one step first."; return; }
+  $("#dHist").classList.remove("open"); shot(["pid", "rates", "filter"], true, "report");
+};
+$("#hCopy").onclick = async () => {
+  const txt = changelog();
+  try { if (window.imfpv) await imfpv.copyText(txt); else await navigator.clipboard.writeText(txt); $("#hMsg").textContent = "Changelog copied."; }
+  catch (e) { $("#hMsg").textContent = "Automatic copy isn't allowed here."; }
+};
+
+// ---------- save / load (Claude db per utente, altrimenti questo browser) ----------
+let db = null, uid = null;
+(async () => { try { if (!window.claude) return; const u = await claude.use("user"); const d = await claude.use("db"); if (u && d) { uid = await u.id(); db = d; if (document.body.classList.contains("home")) renderHome(); } } catch (e) {} })();
+const LS = "imfpv-sheets";
+const PATH = () => "data/users/" + uid;
+const lsAll = () => { try { return JSON.parse(localStorage.getItem(LS) || "[]"); } catch (e) { return []; } };
+async function listSheets() {
+  const loc = lsAll();
+  if (db && uid) {
+    try {
+      const q = await db.collection(PATH()).get(); const cloud = q.docs.map((d) => ({ ...d.data(), id: d.id }));
+      const ids = new Set(cloud.map((x) => x.id)); return cloud.concat(loc.filter((x) => !ids.has(x.id)));
+    } catch (e) {}
+  }
+  return loc;
+}
+function putLocal(rec) {
+  const all = lsAll(); const i = all.findIndex((x) => x.id === rec.id); if (i >= 0) all[i] = rec; else all.push(rec);
+  localStorage.setItem(LS, JSON.stringify(all)); return window.imfpv ? "on this computer" : "in this browser";
+}
+async function putSheet(rec) {
+  if (db && uid) {
+    try {
+      await db.doc(PATH() + "/" + rec.id).set(rec);
+      try { localStorage.setItem(LS, JSON.stringify(lsAll().filter((x) => x.id !== rec.id))); } catch (e) {}
+      return "in your Claude account";
+    } catch (e) { return putLocal(rec) + " (account save failed)"; }
+  }
+  return putLocal(rec);
+}
+async function delSheet(id) {
+  if (db && uid) { try { await db.doc(PATH() + "/" + id).delete(); } catch (e) {} }
+  try { localStorage.setItem(LS, JSON.stringify(lsAll().filter((x) => x.id !== id))); } catch (e) {}
+}
+let curId = null, HIST = [], finalStep = null;
+async function saveSheet() {
+  const name = meta.name.trim() || "Untitled";
+  curId = curId || "s" + Date.now().toString(36);
+  return putSheet({ id: curId, owner: meta.owner, name, tune: meta.tune, drone: meta.drone, version: meta.version, saved: Date.now(), S, B, baseLabel: meta.baseLabel, history: HIST, finalStep });
+}
+$("#bSave").onclick = async () => {
+  try { const where = await saveSheet(); $("#saveMsg").textContent = `Saved ${where} ✓`; setTimeout(() => ($("#saveMsg").textContent = ""), 4000); }
+  catch (e) { $("#saveMsg").textContent = "Couldn't save: " + e.message; }
+};
+function openSheet(x) { S = Object.assign(sheetDefaults(x.version), x.S); B = Object.assign(bfDefaults(x.version), x.B); meta.version = x.version; meta.name = x.name || (x.drone && x.drone.frame) || ""; meta.tune = x.tune || ""; meta.drone = Object.assign({}, x.drone || {}); { const d = meta.drone, m = String(d.motors || "").trim().match(/^(.*?)\s*(\d{3,5})\s*kv$/i); if (d.motors && !d.msize && !d.kv) { if (m) { d.msize = m[1]; d.kv = m[2]; } else d.msize = d.motors; delete d.motors; } } syncDrone(); meta.owner = x.owner || "client"; syncOwner(); meta.step = null; HIST = x.history || []; finalStep = x.finalStep ?? null; meta.baseLabel = x.baseLabel || "saved baseline"; curId = x.id; $("#name").value = meta.name; $("#tune").value = meta.tune; render(); $("#dLoad").classList.remove("open"); goEdit(); }
+async function showList(q = "") {
+  $("#lMsg").textContent = "Loading…"; $("#lList").innerHTML = ""; $("#lFind").value = q; if (!$("#dLoad").classList.contains("open")) $("#lIo").textContent = ""; open("#dLoad");
+  let all = []; try { all = await listSheets(); } catch (e) { $("#lMsg").textContent = "Couldn't read the saved sheets."; return; }
+  all.sort((a, b) => b.saved - a.saved);
+  const where = db ? "Saved in your Claude account, available on Mac and iPhone." : window.imfpv ? "Saved on this computer." : "Saved in this browser.";
+  const dsum = (x) => { const d = x.drone || {}; return [d.frame, d.elec, d.rx, motorStr(d), d.weight ? (/^\d+([.,]\d+)?$/.test(d.weight.trim()) ? d.weight.trim() + " g" : d.weight) : "", d.props, d.batt, d.video].filter((v) => v && String(v).trim()).join(" · "); };
+  const draw = () => {
+    const q = $("#lFind").value.trim().toLowerCase();
+    const fo = $("#lOwn .on").dataset.f;
+    const list = all.filter((x) => (fo === "all" || (x.owner || "client") === fo) && (!q || [x.name, x.tune, dsum(x), (x.drone || {}).notes].join(" ").toLowerCase().includes(q)));
+    $("#lMsg").textContent = all.length ? `${list.length} of ${all.length} ${all.length === 1 ? "sheet" : "sheets"} · ${where}` : "No saved sheets yet. Fill one in and press Save.";
+    $("#lList").innerHTML = list.map((x) => `<div class="it">${x.drone && x.drone.photo && /^data:image\/(jpeg|png|webp);base64,/.test(x.drone.photo) ? `<img src="${x.drone.photo}" alt="">` : ""}<div><b>${esc(x.name)}</b>${x.tune ? " · " + esc(x.tune) : ""}<span class="own">${(x.owner || "client") === "mine" ? "MY DRONE" : "CLIENT"}</span>${x.finalStep ? '<span class="fin">FINAL</span>' : ""}${dsum(x) ? `<small>${esc(dsum(x))}</small>` : ""}<small>${x.history && x.history.length ? x.history.length + (x.history.length === 1 ? " step" : " steps") + " · " : ""}${x.finalStep ? "final: step " + x.finalStep + " · " : ""}BF ${esc(x.version)} · saved ${esc(new Date(x.saved).toLocaleString("en-GB"))}</small></div><button class="btn" data-open="${esc(x.id)}">Open</button><button class="btn" data-del="${esc(x.id)}" aria-label="Delete">Delete</button></div>`).join("");
+  };
+  draw(); $("#lFind").oninput = draw;
+  $("#lOwn").onclick = (e) => { const b = e.target.closest("[data-f]"); if (!b) return; $("#lOwn").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); draw(); };
+  $("#lList").onclick = async (e) => {
+    const o = e.target.closest("[data-open]"), d = e.target.closest("[data-del]");
+    if (o) { openSheet(all.find((y) => y.id === o.dataset.open)); }
+    if (d) { if (d.dataset.sure) { await delSheet(d.dataset.del); showList(); } else { d.dataset.sure = 1; d.textContent = "Sure?"; } }
+  };
+}
+$("#bLoad").onclick = () => showList();
+$("#qFind").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); showList(e.target.value.trim()); } });
+$("#qFind").addEventListener("search", (e) => { if (e.target.value.trim()) showList(e.target.value.trim()); });
+$("#lExp").onclick = async () => {
+  let all = []; try { all = await listSheets(); } catch (e) { $("#lIo").textContent = "Couldn't read the sheets."; return; }
+  const txt = JSON.stringify({ app: "tuning-sheet", v: 1, exported: Date.now(), sheets: all });
+  const d = new Date(), nm = `Drone-Tune-Book-database-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.json`;
+  try {
+    if (window.imfpv && imfpv.saveFile) { const p = await imfpv.saveFile(txt, nm); $("#lIo").textContent = p ? "Exported to " + p : "Export cancelled."; return; }
+    if (downloads) { await downloads.save({ filename: nm, data: new Blob([txt], { type: "application/json" }) }); $("#lIo").textContent = `Exported ${all.length} sheets to ${nm}.`; return; }
+    await navigator.clipboard.writeText(txt); $("#lIo").textContent = "Saving files isn't allowed here: the database was copied to the clipboard as text.";
+  } catch (e) { $("#lIo").textContent = "Export cancelled or not allowed."; }
+};
+$("#lImp").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); const list = Array.isArray(j) ? j : j.sheets;
+    if (!Array.isArray(list)) throw new Error("not a Drone Tune Book export");
+    let n = 0; for (const x of list) { if (x && x.id && x.S && x.B) { await putSheet(x); n++; } }
+    $("#lIo").textContent = `Imported ${n} ${n === 1 ? "sheet" : "sheets"}.`; e.target.value = ""; showList();
+  } catch (err) { $("#lIo").textContent = "Couldn't import this file: " + err.message; }
+};
+function flash(m) { $("#baseInfo").innerHTML += ` · <b>${esc(m)}</b>`; }
+
+// ---------- CLI ----------
+function cliText() {
+  const only = $("#cOnly").checked;
+  const keys = [...MASTER_KEYS, ...PID_PROFILE_KEYS, ...RATE_PROFILE_KEYS];
+  if (!only) return toCli(S, meta);
+  const ch = keys.filter((k) => String(S[k]) !== String(B[k]));
+  const head = `# Drone Tune Book${meta.name ? " — " + meta.name : ""}\n# Betaflight ${meta.version} — only changes vs: ${meta.baseLabel}\n`;
+  if (!ch.length) return head + "# no changes";
+  const sec = (title, ks) => { const l = ks.filter((k) => ch.includes(k)); return l.length ? `\n# ${title}\n` + l.map((k) => `set ${k} = ${fmtVal(k, S[k])}`).join("\n") + "\n" : ""; };
+  return head + sec("filters (global)", MASTER_KEYS) + sec("PID profile", PID_PROFILE_KEYS) + sec("rate profile", RATE_PROFILE_KEYS) + "\nsave";
+}
+async function saveText(txt, nm, mime) {
+  if (window.imfpv && imfpv.saveFile) { const p = await imfpv.saveFile(txt, nm); return p ? "Saved to " + p : "Cancelled."; }
+  if (downloads) { await downloads.save({ filename: nm, data: new Blob([txt], { type: mime || "text/plain" }) }); return "Saved " + nm; }
+  await navigator.clipboard.writeText(txt); return "Saving files isn't allowed here: copied to the clipboard instead.";
+}
+const fileStamp = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const fileName = (what) => `${(meta.name.trim() || "drone").replace(/[^\p{L}\p{N} ._-]+/gu, "").replace(/\s+/g, "-") || "drone"}_${what}_${fileStamp()}.txt`;
+function diffText() {
+  const D = bfDefaults(meta.version);
+  const ch = (ks) => ks.filter((k) => String(S[k]) !== String(D[k]));
+  const L = [`# Drone Tune Book${meta.name ? " — " + meta.name : ""}`, `# Betaflight ${meta.version} — diff vs Betaflight defaults (PID, rates, filters)`];
+  const ds = droneSummary(); if (ds) L.push("# " + ds);
+  L.push(`# ${new Date().toLocaleString("en-GB")}`);
+  const sec = (title, ks) => { const l = ch(ks); if (l.length) L.push("", "# " + title, ...l.map((k) => `set ${k} = ${fmtVal(k, S[k])}`)); };
+  sec("master", MASTER_KEYS); sec("profile (active)", PID_PROFILE_KEYS); sec("rateprofile (active)", RATE_PROFILE_KEYS);
+  if (L.length <= 5) L.push("", "# same as Betaflight defaults");
+  L.push("", "save", "");
+  return L.join("\n");
+}
+$("#aboutLink").onclick = (e) => { e.preventDefault(); open("#dAbout"); };
+$("#bDiff").onclick = async () => {
+  try { $("#saveMsg").textContent = await saveText(diffText(), fileName("diff")); } catch (e) { $("#saveMsg").textContent = "Export cancelled or not allowed."; }
+  setTimeout(() => ($("#saveMsg").textContent = ""), 5000);
+};
+$("#cSave").onclick = async () => {
+  try { $("#cMsg").textContent = await saveText($("#cTxt").value, fileName("cli")); $("#cMsg").className = "msg ok"; } catch (e) { $("#cMsg").textContent = "Saving cancelled or not allowed."; }
+};
+$("#bCli").onclick = () => { $("#cTxt").value = cliText(); $("#cMsg").className = "msg"; open("#dCli"); };
+$("#cOnly").onchange = () => ($("#cTxt").value = cliText());
+$("#cCopy").onclick = async () => { try { if (window.imfpv) await imfpv.copyText($("#cTxt").value); else await navigator.clipboard.writeText($("#cTxt").value); $("#cMsg").textContent = "Copied to clipboard."; $("#cMsg").className = "msg ok"; } catch (e) { $("#cTxt").select(); $("#cMsg").textContent = "Automatic copy isn't allowed here: the text is selected, copy it manually."; } };
+
+/*CANVAS*/
+
+// ---------- desktop app (Dock) ----------
+function drawIcon() {
+  const cv = document.createElement("canvas"); cv.width = cv.height = 512; const c = cv.getContext("2d");
+  c.save(); c.beginPath(); c.roundRect(40, 40, 432, 432, 96); c.clip();
+  c.drawImage(LOGO_IMG, 40, 40, 432, 432); c.restore();
+  c.beginPath(); c.roundRect(40, 40, 432, 432, 96); c.lineWidth = 3; c.strokeStyle = "rgba(255,255,255,.10)"; c.stroke();
+  return cv.toDataURL("image/png");
+}
+(async () => {
+  try {
+    if (!window.claude) return;
+    const desktop = await claude.use("desktop");
+    if (!desktop) return;
+    if (desktop.app) { await logoReady; desktop.app.dock.setIcon(drawIcon()).catch(() => {}); return; }
+    const btn = $("#bDock");
+    const offer = (state) => {
+      if (state === "opened" || state === "cancelled") return;
+      const canOpen = state === "installed" && desktop.install.open;
+      if (canOpen || state === "available") { btn.hidden = false; btn.textContent = canOpen ? "Open app" : "Add to Dock"; btn.onclick = () => desktop.install[canOpen ? "open" : "request"]().then(offer, () => {}); }
+      else btn.hidden = true;
+    };
+    offer(await desktop.install.state());
+  } catch (e) {}
+})();
+
+// ---------- start screen ----------
+const sheetSum = (x) => { const d = x.drone || {}; return [d.frame, motorStr(d), d.props, d.weight ? (/^\d+([.,]\d+)?$/.test(String(d.weight).trim()) ? String(d.weight).trim() + " g" : d.weight) : ""].filter((v) => v && String(v).trim()).join(" · "); };
+const okPhoto = (p) => p && /^data:image\/(jpeg|png|webp);base64,/.test(p);
+let homeAll = [];
+async function renderHome() {
+  try { homeAll = await listSheets(); } catch (e) { homeAll = []; }
+  homeAll.sort((a, b) => b.saved - a.saved);
+  $("#hWhere").textContent = db ? "Your sheets are saved in your Claude account, on Mac and iPhone." : window.imfpv ? "Your sheets are saved on this computer." : "Your sheets are saved in this browser.";
+  drawHome();
+}
+function drawHome() {
+  const q = $("#hFind").value.trim().toLowerCase();
+  const list = q ? homeAll.filter((x) => [x.name, x.tune, sheetSum(x), (x.drone || {}).notes, (x.drone || {}).elec, (x.drone || {}).rx].join(" ").toLowerCase().includes(q)) : homeAll.slice(0, 6);
+  $("#hTitle").textContent = q ? `${list.length} found` : meta.mode === "pro" ? "Recent" : "Your drones";
+  $("#hAll").hidden = !homeAll.length;
+  $("#hList").innerHTML = list.length ? list.map((x) => `<button class="hit" data-hopen="${esc(x.id)}">${okPhoto((x.drone || {}).photo) ? `<img src="${x.drone.photo}" alt="">` : '<span class="ph0"></span>'}<div><b>${esc(x.name)}</b>${x.tune ? " · " + esc(x.tune) : ""}<span class="own">${(x.owner || "client") === "mine" ? "MY DRONE" : "CLIENT"}</span>${x.finalStep ? '<span class="fin">FINAL</span>' : ""}<small>${esc(sheetSum(x) || "No drone details yet")}</small><small>${x.history && x.history.length ? x.history.length + (x.history.length === 1 ? " step · " : " steps · ") : ""}saved ${esc(new Date(x.saved).toLocaleDateString("en-GB"))}</small></div></button>`).join("")
+    : `<div class="hempty">${q ? "Nothing matches “" + esc(q) + "”." : (meta.mode === "pro" ? "No drones yet. Start with “+ My drone” or “+ Client”." : "No drones yet. Start with “+ New drone”.")}</div>`;
+}
+function goEdit() { document.body.classList.remove("home"); window.scrollTo(0, 0); }
+function goHome() { document.querySelectorAll(".dlg.open").forEach((d) => d.classList.remove("open")); document.body.classList.add("home"); $("#hFind").value = ""; renderHome(); }
+$("#hFind").addEventListener("input", drawHome);
+$("#hFind").addEventListener("keydown", (e) => { if (e.key === "Enter") { const first = $("#hList .hit"); if (first) first.click(); } });
+$("#hList").onclick = (e) => { const b = e.target.closest("[data-hopen]"); if (b) openSheet(homeAll.find((x) => x.id === b.dataset.hopen)); };
+document.querySelectorAll("[data-hnew]").forEach((b) => (b.onclick = () => { $("#bNew").click(); meta.owner = b.dataset.hnew; syncOwner(); goEdit(); setTimeout(() => $("#name").focus(), 50); }));
+$("#hImp").onclick = () => { $("#bNew").click(); goEdit(); $("#bImport").click(); };
+$("#hAll").onclick = () => { goEdit(); showList(); };
+$("#goHome").onclick = goHome;
+$("#goHome").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHome(); } };
+renderHome();
+
+render(); syncDrone(); applyMode();
+}
+</script>
+</body>
+</html>
