@@ -228,14 +228,16 @@ function drawCard(tabs, kind = "sheet") {
   const head = "Drone Tune Book";
   const anyChg = HL && Object.keys(S).some((k) => String(S[k]) !== String(B[k]));
   const d = new Date(), ds = d.toLocaleDateString("en-GB") + " " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  const dsum = droneSummary();
-  blocks.push({ h: dsum && kind !== "report" ? 98 : 80, d: (c, y) => {
+  const dsum = kind !== "report" ? droneSummary() : "";
+  const src = meta.source && kind !== "report" ? (meta.source.kind === "log" ? "Values from log " : "Values from CLI diff ") + [meta.source.file, meta.source.detail].filter(Boolean).join(" · ") : "";
+  blocks.push({ h: 80 + (dsum ? 18 : 0) + (src ? 18 : 0), d: (c, y) => {
     drawMark(c, 18, y + 8, 34);
     tx(c, head, 62, y + 31, 19, C.ink, 800); fnt(c, 19, 800); const hw = c.measureText(head).width;
     tx(c, "v" + APP_VER, 62 + hw + 6, y + 31, 11, C.dim, 600); fnt(c, 11, 600); const vw = c.measureText("v" + APP_VER).width;
     tx(c, fit(c, "·  " + sub, CW - 290 - hw - vw, 15, 600), 62 + hw + vw + 16, y + 31, 15, C.dim, 600);
     tx(c, fit(c, [(meta.mode === "pro" ? ownerLabel(meta.owner) + ": " : "") + (meta.name || "—"), meta.mode === "pro" ? meta.tune : "", meta.step].filter(Boolean).join("  ·  "), CW - 300, 13.5, 500), 18, y + 60, 13.5, C.ink, 500);
-    if (dsum && kind !== "report") tx(c, fit(c, dsum, CW - 40, 12, 400), 18, y + 82, 12, C.dim, 400);
+    if (dsum) tx(c, fit(c, dsum, CW - 40, 12, 400), 18, y + 82, 12, C.dim, 400);
+    if (src) tx(c, fit(c, src, CW - 40, 12, 600), 18, y + (dsum ? 100 : 82), 12, C.was || "#5cb3ff", 600);
     tx(c, "Betaflight " + meta.version, CW - 18, y + 31, 13, C.ink, 700, "right"); tx(c, ds, CW - 18, y + 50, 12, C.dim, 400, "right");
   } });
   if (kind === "report" && (DRONE.some(([k]) => droneVal(k)) || meta.drone.photo)) blocks.push(section("Drone", "", [bDrone(), ...(droneVal("notes") ? [bNote(droneVal("notes"))] : [])]));
@@ -279,7 +281,7 @@ async function copyCanvas(cv) {
 }
 let lastKind = "sheet";
 function shot(tabs, autoCopy, kind = lastKind) {
-  lastTabs = tabs; lastKind = kind; HL = $("#sHl").checked; BA = $("#sBa").checked;
+  lastTabs = tabs; lastKind = kind; HL = meta.mode === "pro" && $("#sHl").checked; BA = meta.mode === "pro" && $("#sBa").checked;
   const cv = kind === "report" ? drawReport() : drawCard(tabs); lastCanvas = cv;
   $("#dShot h2").textContent = kind === "report" ? "Tuning report ready" : "Screenshot ready";
   $("#sImg").src = cv.toDataURL("image/png");

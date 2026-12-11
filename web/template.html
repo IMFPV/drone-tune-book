@@ -97,6 +97,10 @@ body:not(.pro) .own{display:none}
 .tabs button{flex:none;border:0;background:none;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;font-weight:600;color:var(--dim);white-space:nowrap}
 .tabs button.on{color:var(--ink);border-color:var(--y)}
 .base{padding:6px max(3vw,12px) 0;font-size:12px;color:var(--dim)}
+.src{margin:12px max(3vw,12px) 0;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--was);border-radius:10px;background:var(--box);font-size:13px;line-height:1.45;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.src .tag{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:6px;background:var(--was);color:#fff}
+.src .stx{flex:1;min-width:200px}.src small{display:block;color:var(--dim);font-size:12px}.src .warn{color:#e5484d;font-weight:600}
+body.home .src{display:none}
 .drone{margin:12px max(3vw,12px) 0;border-left:4px solid var(--y);background:var(--box);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .drone summary{cursor:pointer;min-height:28px;display:flex;align-items:center;gap:8px}.drone summary span{color:var(--dim);font-size:13px}
 .ph{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ph img{width:120px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.dg .dphoto{grid-row:span 2}
@@ -138,8 +142,9 @@ input.t{height:36px;border:1px solid var(--line);border-radius:7px;background:va
   <button class="btn" id="bNew">New drone</button>
 </div>
 </details>
+<div class="src" id="srcInfo" hidden></div>
 <nav class="tabs" id="tabs"></nav>
-<div class="base" id="baseInfo"></div>
+<div class="base pro-only" id="baseInfo"></div>
 
 
 <style>
@@ -217,7 +222,7 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
 
 <div class="dlg" id="dShot"><div class="card">
   <div class="acts"><h2 style="margin-right:auto">Screenshot ready</h2><button class="btn" data-close>Close</button></div>
-  <div class="acts"><button class="btn pri" id="sCopy">Copy image</button><button class="btn" id="sSave" hidden>Save PNG</button><label class="msg"><input type="checkbox" id="sHl" checked> highlight changes</label><label class="msg"><input type="checkbox" id="sBa" checked> show before → after</label></div>
+  <div class="acts"><button class="btn pri" id="sCopy">Copy image</button><button class="btn" id="sSave" hidden>Save PNG</button><label class="msg pro-only"><input type="checkbox" id="sHl" checked> highlight changes</label><label class="msg pro-only"><input type="checkbox" id="sBa" checked> show before → after</label></div>
   <div class="msg" id="sMsg"></div>
   <img id="sImg" alt="Preview of the setup screenshot">
 </div></div>
@@ -321,7 +326,7 @@ sp("roll_expo pitch_expo yaw_expo thr_mid thr_expo", [0, 1, 0.01, 100, 2]); sp("
 const getRaw = (k, st = S) => { const [a, i] = k.split("."); return i === undefined ? st[a] : st[a][+i]; };
 const setRaw = (k, v) => { const [a, i] = k.split("."); if (i === undefined) S[a] = v; else S[a][+i] = v; };
 const shown = (k, st = S) => { const s = SPEC[k]; const v = getRaw(k, st) / s[3]; return s[4] ? v.toFixed(s[4]) : String(Math.round(v)); };
-const changed = (k) => String(getRaw(k, S)) !== String(getRaw(k, B));
+const changed = (k) => meta.mode === "pro" && String(getRaw(k, S)) !== String(getRaw(k, B));
 
 // ---------- state predicates ----------
 const P = {
@@ -477,13 +482,23 @@ function refresh() {
   document.querySelectorAll(".tg").forEach((el) => {
     const o = el.dataset.on, on = o === "rot" ? !!S.iterm_rotation : o === "gsl" ? P.gSl() : o === "dsl" ? P.dSl() : P[o]();
     el.classList.toggle("on", on); el.setAttribute("aria-checked", on);
-    const ks = onMap[o] || []; el.classList.toggle("chg", ks.some((k) => !!S[k] !== !!B[k]));
+    const ks = onMap[o] || []; el.classList.toggle("chg", meta.mode === "pro" && ks.some((k) => !!S[k] !== !!B[k]));
   });
   document.querySelectorAll("[data-mv]").forEach((el) => { const a = el.dataset.mv; el.textContent = Math.max(S[a + "_rc_rate"], S[a + "_srate"]) * 10; });
   const n = Object.keys(S).filter((k) => String(S[k]) !== String(B[k])).length;
   $("#baseInfo").innerHTML = `<i></i>highlighted = differs from <b>${esc(meta.baseLabel)}</b> · ${n} ${n === 1 ? "value changed" : "values changed"}`;
+  renderSource();
 }
 
+function renderSource() {
+  const s = meta.source, el = $("#srcInfo");
+  if (!s) { el.hidden = true; el.innerHTML = ""; return; }
+  const edited = s.S ? Object.keys(S).filter((k) => String(S[k]) !== String(s.S[k])).length : 0;
+  const when = s.at ? new Date(s.at).toLocaleString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+  el.hidden = false;
+  el.innerHTML = `<span class="tag">${s.kind === "log" ? "FROM LOG" : "FROM DIFF"}</span><div class="stx">${s.kind === "log" ? "Values loaded from the blackbox log" : "Values loaded from a CLI diff"}${s.file ? ` <b>${esc(s.file)}</b>` : ""}${s.detail ? ` · ${esc(s.detail)}` : ""}` +
+    `<small>Imported ${esc(when)} · ${edited ? `${edited} ${edited === 1 ? "value" : "values"} changed by you since then` : "no changes since then"}</small>${s.warn ? `<small class="warn">${esc(s.warn)}</small>` : ""}</div>`;
+}
 function recompute(what) {
   if (what === "p") applySimplifiedPids(S);
   if (what === "g") applySimplifiedGyro(S);
@@ -596,7 +611,7 @@ document.addEventListener("click", (e) => {
   if (b.dataset.tab) { meta.tab = b.dataset.tab; savePref(); render(); return; }
   if (b.dataset.l) { meta.lang = b.dataset.l; savePref(); render(); return; }
   if (b.dataset.o) { meta.owner = b.dataset.o; syncOwner(); return; }
-  if (b.dataset.m) { meta.mode = b.dataset.m; savePref(); applyMode(); renderHome(); return; }
+  if (b.dataset.m) { meta.mode = b.dataset.m; savePref(); applyMode(); renderHome(); render(); return; }
   if (b.hasAttribute("data-close")) b.closest(".dlg").classList.remove("open");
 });
 document.querySelectorAll(".dlg").forEach((d) => d.addEventListener("click", (e) => { if (e.target === d) d.classList.remove("open"); }));
@@ -605,7 +620,7 @@ const open = (id) => $(id).classList.add("open");
 
 // ---------- base / new ----------
 $("#bBase").onclick = () => { B = clone(S); const d = new Date(); meta.baseLabel = `baseline set at ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; refresh(); };
-$("#bNew").onclick = () => { $("#saveMsg").textContent = ""; S = sheetDefaults(meta.version); B = bfDefaults(meta.version); meta.baseLabel = "Betaflight defaults"; meta.name = ""; meta.tune = ""; meta.step = null; meta.drone = {}; syncDrone(); meta.owner = "mine"; syncOwner(); HIST = []; finalStep = null; curId = null; $("#name").value = ""; $("#tune").value = ""; refresh(); };
+$("#bNew").onclick = () => { $("#saveMsg").textContent = ""; S = sheetDefaults(meta.version); B = bfDefaults(meta.version); meta.baseLabel = "Betaflight defaults"; meta.source = null; meta.name = ""; meta.tune = ""; meta.step = null; meta.drone = {}; syncDrone(); meta.owner = "mine"; syncOwner(); HIST = []; finalStep = null; curId = null; $("#name").value = ""; $("#tune").value = ""; refresh(); };
 
 // ---------- import diff ----------
 $("#bImport").onclick = () => { $("#iMsg").textContent = ""; open("#dImp"); };
@@ -615,17 +630,17 @@ $("#iGo").onclick = () => {
   if (ok) meta.version = v;
   const r = parseDiff(txt, meta.version);
   S = r.state; B = clone(S); meta.baseLabel = "imported diff";
+  meta.source = { kind: "diff", file: "", detail: `${r.count} values · PID profile ${r.pidProfile + 1}, rate profile ${r.rateProfile + 1}${v ? " · BF " + v : ""}`, at: Date.now(), S: clone(S), warn: v && !ok ? `Betaflight ${v} uses different names and defaults: check the values (shown with ${meta.version} defaults).` : "" };
   render(); goEdit(); $("#dImp").classList.remove("open");
-  $("#baseInfo").innerHTML += ` · imported ${r.count} values (PID profile ${r.pidProfile + 1}, rate profile ${r.rateProfile + 1}${v ? ", BF " + esc(v) : ""})${v && !ok ? ` · <b>warning: BF ${esc(v)} has different names and defaults, check the values (using ${meta.version} defaults)</b>` : ""}`;
 };
 
 // ---------- import blackbox log ----------
-let logBytes = null, logOffs = [];
+let logBytes = null, logOffs = [], logName = "";
 $("#lFile").onchange = async (e) => {
   const f = e.target.files[0]; $("#lInfo").textContent = ""; $("#lPick").hidden = $("#lGo").hidden = true; if (!f) return;
   $("#lInfo").textContent = "Reading…";
   try {
-    logBytes = new Uint8Array(await f.arrayBuffer()); logOffs = findLogs(logBytes);
+    logBytes = new Uint8Array(await f.arrayBuffer()); logOffs = findLogs(logBytes); logName = f.name;
     if (!logOffs.length) { $("#lInfo").textContent = "No Betaflight log header found in this file."; return; }
     $("#lPick").innerHTML = logOffs.map((o, i) => { const h = readHeader(logBytes, o); const d = (h["Log start datetime"] || "").replace("T", " ").slice(0, 16); return `<option value="${i}">Log ${i + 1}${h["Craft name"] ? " · " + esc(h["Craft name"]) : ""}${d && !d.startsWith("0000") ? " · " + esc(d) : ""}</option>`; }).join("");
     $("#lPick").value = logOffs.length - 1; $("#lPick").hidden = logOffs.length < 2; $("#lGo").hidden = false;
@@ -640,8 +655,9 @@ $("#lGo").onclick = () => {
   const craft = h["Craft name"] || "";
   meta.baseLabel = "log" + (craft ? " " + craft : "") + (logOffs.length > 1 ? " #" + (i + 1) : "");
   if (craft && !meta.name) { meta.name = craft; $("#name").value = craft; }
+  const ld = (h["Log start datetime"] || "").replace("T", " ").slice(0, 16);
+  meta.source = { kind: "log", file: logName, detail: [logOffs.length > 1 ? `log ${i + 1} of ${logOffs.length}` : "", craft, ld && !ld.startsWith("0000") ? "flown " + ld : "", v ? "BF " + v : "", r.count + " values"].filter(Boolean).join(" · "), at: Date.now(), S: clone(S), warn: v && !ok ? `Betaflight ${v} uses different names and defaults: check the values (shown with ${meta.version} defaults).` : "" };
   render(); goEdit(); $("#dImp").classList.remove("open"); $("#lFile").value = ""; $("#lPick").hidden = $("#lGo").hidden = true; $("#lInfo").textContent = "";
-  $("#baseInfo").innerHTML += ` · read ${r.count} values from the log${v ? " (BF " + esc(v) + ")" : ""}${v && !ok ? ` · <b>warning: BF ${esc(v)} has different names and defaults, check the values (using ${meta.version} defaults)</b>` : ""}`;
 };
 
 // ---------- tuning history ----------
@@ -724,13 +740,13 @@ let curId = null, HIST = [], finalStep = null;
 async function saveSheet() {
   const name = meta.name.trim() || "Untitled";
   curId = curId || "s" + Date.now().toString(36);
-  return putSheet({ id: curId, owner: meta.owner, name, tune: meta.tune, drone: meta.drone, version: meta.version, saved: Date.now(), S, B, baseLabel: meta.baseLabel, history: HIST, finalStep });
+  return putSheet({ id: curId, owner: meta.owner, name, tune: meta.tune, drone: meta.drone, version: meta.version, saved: Date.now(), S, B, baseLabel: meta.baseLabel, source: meta.source || null, history: HIST, finalStep });
 }
 $("#bSave").onclick = async () => {
   try { const where = await saveSheet(); $("#saveMsg").textContent = `Saved ${where} ✓`; setTimeout(() => ($("#saveMsg").textContent = ""), 4000); }
   catch (e) { $("#saveMsg").textContent = "Couldn't save: " + e.message; }
 };
-function openSheet(x) { S = Object.assign(sheetDefaults(x.version), x.S); B = Object.assign(bfDefaults(x.version), x.B); meta.version = x.version; meta.name = x.name || (x.drone && x.drone.frame) || ""; meta.tune = x.tune || ""; meta.drone = Object.assign({}, x.drone || {}); { const d = meta.drone, m = String(d.motors || "").trim().match(/^(.*?)\s*(\d{3,5})\s*kv$/i); if (d.motors && !d.msize && !d.kv) { if (m) { d.msize = m[1]; d.kv = m[2]; } else d.msize = d.motors; delete d.motors; } } syncDrone(); meta.owner = x.owner || "client"; syncOwner(); meta.step = null; HIST = x.history || []; finalStep = x.finalStep ?? null; meta.baseLabel = x.baseLabel || "saved baseline"; curId = x.id; $("#name").value = meta.name; $("#tune").value = meta.tune; render(); $("#dLoad").classList.remove("open"); goEdit(); }
+function openSheet(x) { S = Object.assign(sheetDefaults(x.version), x.S); B = Object.assign(bfDefaults(x.version), x.B); meta.version = x.version; meta.name = x.name || (x.drone && x.drone.frame) || ""; meta.tune = x.tune || ""; meta.drone = Object.assign({}, x.drone || {}); { const d = meta.drone, m = String(d.motors || "").trim().match(/^(.*?)\s*(\d{3,5})\s*kv$/i); if (d.motors && !d.msize && !d.kv) { if (m) { d.msize = m[1]; d.kv = m[2]; } else d.msize = d.motors; delete d.motors; } } syncDrone(); meta.owner = x.owner || "client"; syncOwner(); meta.step = null; HIST = x.history || []; finalStep = x.finalStep ?? null; meta.baseLabel = x.baseLabel || "saved baseline"; meta.source = x.source || null; curId = x.id; $("#name").value = meta.name; $("#tune").value = meta.tune; render(); $("#dLoad").classList.remove("open"); goEdit(); }
 async function showList(q = "") {
   $("#lMsg").textContent = "Loading…"; $("#lList").innerHTML = ""; $("#lFind").value = q; if (!$("#dLoad").classList.contains("open")) $("#lIo").textContent = ""; open("#dLoad");
   let all = []; try { all = await listSheets(); } catch (e) { $("#lMsg").textContent = "Couldn't read the saved sheets."; return; }
