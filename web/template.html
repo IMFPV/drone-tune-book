@@ -131,7 +131,7 @@ body.home .src{display:none}
 .ctb{display:flex;gap:8px}.ctb .btn{flex:1}
 .stats{border:1px solid var(--line);border-radius:14px;background:var(--box);padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}.stats b{display:block;font-size:22px}.stats span{font-size:12px;color:var(--dim)}
 .lshow{border:1px solid var(--line);border-radius:14px;background:var(--box);padding:14px;display:flex;flex-direction:column;gap:8px;font-size:13px}.lshow label{display:flex;gap:8px;align-items:center}
-.shead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.verb{margin-left:auto;font-weight:700}.sht{display:flex;flex-direction:column}.sht b{font-size:18px}
+.shead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.verrow{display:flex;gap:6px}.verrow select{flex:1;min-width:0}.verrow .btn{height:36px;font-size:12.5px;white-space:nowrap}.verb{margin-left:auto;font-weight:700}.sht{display:flex;flex-direction:column}.sht b{font-size:18px}
 @media(max-width:860px){.lbside{order:-1;flex-basis:100%}.stats,.lshow{display:none!important}.dstrip{flex-wrap:wrap}.dph{width:88px;height:62px}.dsn h1{font-size:22px}#pEdit{width:100%}.le .ld{width:44px;font-size:11.5px}}
 .ph{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ph img{width:120px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.dg .dphoto{grid-row:span 2}
 .card .it img{width:64px;height:48px;object-fit:cover;border-radius:6px;flex:none;background:none}
@@ -276,7 +276,7 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
 <div class="dtop pro-only"><span class="seg" id="own" role="group" aria-label="Whose drone"><button data-o="mine">My drone</button><button data-o="client">Client</button></span></div>
 <div class="dg">
 <label class="f"><span id="nameLbl">Frame</span><input class="t" type="text" id="name" placeholder="e.g. AOS 10UL" autocomplete="off"></label>
-<label class="f"><span>Betaflight</span><select class="s" id="ver" aria-label="Betaflight version"></select></label>
+<div class="f"><span>Betaflight</span><div class="verrow"><select class="s" id="ver" aria-label="Betaflight version"></select><button class="btn" id="bVerUpd" title="Look for new Betaflight versions">Update list</button></div></div>
 <label class="f"><span>Class</span><select class="s" data-d="cls"><option value="">—</option><option>Whoop</option><option>Cinewhoop</option><option>Toothpick</option><option>3"</option><option>5"</option><option>7"</option><option>10"</option><option>Other</option></select></label>
 <label class="f pro-only"><span>Tune</span><input class="t" type="text" id="tune" placeholder="e.g. Freestyle v2" autocomplete="off"></label>
 <label class="f"><span>Electronics (FC / ESC)</span><input class="t" data-d="elec" placeholder="e.g. F405 stack, 55A ESC" autocomplete="off"></label>
@@ -300,11 +300,19 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
   </div>
   <div class="acts" style="margin-top:12px"><button class="btn pri" id="nAdd">Add to logbook</button></div>
 </div></div>
+<div class="dlg" id="dVerUpd"><div class="card">
+  <div class="acts"><h2 style="margin-right:auto">Betaflight versions</h2><button class="btn" data-close>Close</button></div>
+  <p class="msg" id="vuNow" style="margin:0 0 10px"></p>
+  <div class="acts"><button class="btn pri" id="vuCheck">Check for new versions</button><label class="btn">Load a version file<input type="file" id="vuFile" accept=".json,application/json" multiple hidden></label></div>
+  <div class="msg" id="vuMsg" style="margin-top:8px"></div>
+  <p class="msg" id="vuHelp" style="margin-top:12px;line-height:1.5"></p>
+</div></div>
 <div class="dlg" id="dSet"><div class="card">
   <div class="acts"><h2 style="margin-right:auto">Settings</h2><button class="btn" data-close>Close</button></div>
   <div class="sets">
     <div class="srow"><span><b>Field labels</b><small>Language of the Betaflight names on the sheets and screenshots.</small></span><span class="seg" id="lang"><button data-l="en">English</button><button data-l="it">Italiano</button></span></div>
     <div class="srow"><span><b>Mode</b><small id="modeTip"></small></span><span class="seg" id="mode"><button data-m="hobby">Hobbyist</button><button data-m="pro">Pro (beta)</button></span></div>
+    <div class="srow"><span><b>Betaflight versions</b><small>Add the versions released after this app.</small></span><button class="btn" id="setVer">Update list</button></div>
     <div class="srow"><span><b>About</b><small>Credits, license and source code.</small></span><button class="btn" id="aboutLink">About</button></div>
   </div>
 </div></div>
@@ -385,26 +393,49 @@ const savePref = () => { try { localStorage.setItem("imfpv-pref", JSON.stringify
 const meta = { mode: pref.mode || "hobby", owner: "mine", name: "", tune: "", step: null, drone: {}, version: pref.version || "2026.12", lang: pref.lang || "en", tab: pref.tab || "pid", baseLabel: "Betaflight defaults" };
 // Betaflight versions added after this build: the desktop app fetches them from GitHub and keeps a copy
 const VERSIONS_URL = "https://raw.githubusercontent.com/IMFPV/drone-tune-book/main/versions/";
-try { (JSON.parse(localStorage.getItem("ddb-versions") || "[]") || []).forEach((d) => { if (d && d.id && !VERSIONS[d.id] && d.alias && d.settings) { if (!VER_ORDER.includes(d.id)) VER_ORDER.unshift(d.id); registerVersion(d); } }); } catch (e) {}
-async function updateVersions() {
-  if (!window.imfpv) return; // the claude.ai page can't reach GitHub; it gets new versions with each update
-  try {
-    const man = await (await fetch(VERSIONS_URL + "manifest.json", { cache: "no-store" })).json();
-    const fresh = (man.versions || []).filter((v) => /^[0-9.]+$/.test(v) && !VERSIONS[v]);
-    if (!fresh.length) return;
-    const cache = JSON.parse(localStorage.getItem("ddb-versions") || "[]");
-    for (const v of fresh) {
-      const d = await (await fetch(VERSIONS_URL + v + ".json", { cache: "no-store" })).json();
-      if (!d || d.id !== v || !d.alias || !d.settings) continue;
-      if (!VER_ORDER.includes(v)) VER_ORDER.unshift(v);
-      VER_ORDER.sort((a, b) => { const p = (x) => x.split(".").map(Number); const [a1, a2] = p(a), [b1, b2] = p(b); return b1 - a1 || b2 - a2; });
-      registerVersion(d); cache.push(d);
-    }
-    localStorage.setItem("ddb-versions", JSON.stringify(cache));
-    $("#ver").innerHTML = versionList().map((v) => `<option value="${v.id}">Betaflight ${esc(v.label)}</option>`).join(""); $("#ver").value = meta.version;
-    const n = $("#hWhere"); n.textContent = `New Betaflight ${fresh.length === 1 ? "version" : "versions"} added: ${fresh.join(", ")} · ` + n.textContent;
-  } catch (e) {}
+try { (JSON.parse(localStorage.getItem("ddb-versions") || "[]") || []).forEach((d) => { if (d && /^\d{1,4}\.\d{1,2}$/.test(String(d.id)) && d.alias && d.settings) { if (!VER_ORDER.includes(d.id)) VER_ORDER.push(d.id); registerVersion(d); } }); VER_ORDER.sort((a, b) => { const p = (x) => x.split(".").map(Number); const [a1, a2] = p(a), [b1, b2] = p(b); return b1 - a1 || b2 - a2; }); } catch (e) {}
+const verSort = () => VER_ORDER.sort((a, b) => { const p = (x) => x.split(".").map(Number); const [a1, a2] = p(a), [b1, b2] = p(b); return b1 - a1 || b2 - a2; });
+function addVersionData(d, replace) {
+  if (!d || typeof d !== "object" || !/^\d{1,4}\.\d{1,2}$/.test(String(d.id || "")) || !d.alias || !d.settings) return false;
+  if (VERSIONS[d.id] && !replace) return false;
+  if (!VER_ORDER.includes(d.id)) VER_ORDER.push(d.id);
+  verSort(); registerVersion(d);
+  try { const cache = JSON.parse(localStorage.getItem("ddb-versions") || "[]").filter((x) => x.id !== d.id); cache.push(d); localStorage.setItem("ddb-versions", JSON.stringify(cache)); } catch (e) {}
+  return true;
 }
+function refreshVerSelect() { $("#ver").innerHTML = versionList().map((v) => `<option value="${v.id}">Betaflight ${esc(v.label)}</option>`).join(""); $("#ver").value = meta.version; }
+async function updateVersions(manual) {
+  if (!window.imfpv && !manual) return [];
+  const man = await (await fetch(VERSIONS_URL + "manifest.json", { cache: "no-store" })).json();
+  const fresh = (man.versions || []).filter((v) => /^\d{1,4}\.\d{1,2}$/.test(v) && !VERSIONS[v]);
+  const added = [];
+  for (const v of fresh) {
+    const d = await (await fetch(VERSIONS_URL + v + ".json", { cache: "no-store" })).json();
+    if (d && d.id === v && addVersionData(d)) added.push(v);
+  }
+  if (added.length) { refreshVerSelect(); if (!manual) { const n = $("#hWhere"); n.textContent = `New Betaflight ${added.length === 1 ? "version" : "versions"} added: ${added.join(", ")} · ` + n.textContent; } }
+  return added;
+}
+function openVerUpd() {
+  const L = versionList();
+  $("#vuNow").textContent = `In the list: Betaflight ${L.map((v) => v.label).join(", ")}.`;
+  $("#vuMsg").textContent = "";
+  $("#vuHelp").innerHTML = window.imfpv ? "The app also checks by itself each time it starts."
+    : `This page can't reach GitHub by itself. If “Check” doesn't work, download the new version’s <b>.json</b> file from <a href="https://github.com/IMFPV/drone-tune-book/tree/main/versions" target="_blank" rel="noopener">github.com/IMFPV/drone-tune-book/versions</a> and load it here. It stays saved in this browser.`;
+  open("#dVerUpd");
+}
+$("#bVerUpd").onclick = $("#setVer").onclick = () => { $("#dSet").classList.remove("open"); openVerUpd(); };
+$("#vuCheck").onclick = async () => {
+  $("#vuMsg").textContent = "Checking GitHub…";
+  try { const a = await updateVersions(true); $("#vuMsg").textContent = a.length ? `Added: Betaflight ${a.join(", ")}.` : `Up to date: Betaflight ${versionList()[0].label} is the latest.`; if (a.length) openVerUpd(), ($("#vuMsg").textContent = `Added: Betaflight ${a.join(", ")}.`); }
+  catch (e) { $("#vuMsg").textContent = window.imfpv ? "Couldn't reach GitHub. Check the internet connection and try again." : "This page can't reach GitHub: load the version file instead (see below)."; }
+};
+$("#vuFile").onchange = async (e) => {
+  const ok = [], bad = [];
+  for (const f of e.target.files) { try { const d = JSON.parse(await f.text()); if (addVersionData(d, true)) ok.push(d.id); else bad.push(f.name); } catch (err) { bad.push(f.name); } }
+  e.target.value = ""; refreshVerSelect(); openVerUpd();
+  $("#vuMsg").textContent = (ok.length ? `Added: Betaflight ${ok.join(", ")}. ` : "") + (bad.length ? `Not a Drone DB version file: ${bad.join(", ")}.` : "");
+};
 if (!knownVersion(meta.version)) meta.version = LATEST;
 useVersion(meta.version);
 function setVersion(v) { meta.version = v; useVersion(v); const sel = document.getElementById("ver"); if (sel) sel.value = v; }
@@ -1230,9 +1261,9 @@ $("#goHome").onclick = () => goHome();
 $("#goHome").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHome(); } };
 renderHome();
 
-$("#ver").innerHTML = versionList().map((v) => `<option value="${v.id}">Betaflight ${esc(v.label)}</option>`).join("");
+refreshVerSelect();
 render(); syncDrone(); applyMode();
-setTimeout(updateVersions, 1500);
+setTimeout(() => updateVersions(false).catch(() => {}), 1500);
 }
 </script>
 </body>
