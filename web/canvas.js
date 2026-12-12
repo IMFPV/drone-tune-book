@@ -105,54 +105,63 @@ const tabBand = (s) => ({ h: 40, d: (c, y) => { tx(c, s, 18, y + 28, 17, C.ink, 
 
 const onOff = (v) => (v ? "ON" : "OFF");
 const kv = (l, k, f, off) => ({ l, k, f: f || ((st) => st[k]), off });
+const kvs = (list) => list.filter((e) => has(Array.isArray(e.k) ? e.k[0] : e.k));
+const xval = (c) => (st) => (LOOKUPS[c] ? LOOKUPS[c][st[c]] : st[c]);
+function extrasSection(tab) {
+  const ks = extrasOf(meta.version, tab); if (!ks.length) return null;
+  return section((meta.lang === "it" ? "Altre impostazioni Betaflight " : "Other Betaflight settings ") + (vdata(meta.version) || {}).label, "", [bKV(ks.map((c) => kv(human(c), c, xval(c))), 3)]);
+}
 function cardPid() {
   const L = [];
   const m = S.simplified_pids_mode, modeLbl = plain(t("pidTuningSliderPidsMode")).replace(":", "");
   const modes = ["OFF", "RP", "RPY"];
   const modeTxt = modeLbl + ": " + (ba("simplified_pids_mode") ? modes[B.simplified_pids_mode] + " → " : "") + modes[m];
   const sl = [["simplified_d_gain", "pidTuningDGainSlider"], ["simplified_pi_gain", "pidTuningPIGainSlider"], ["simplified_feedforward_gain", "pidTuningResponseSlider"], ["simplified_d_max_gain", "pidTuningDMaxGainSlider"], ["simplified_i_gain", "pidTuningIGainSlider"], ["simplified_pitch_d_gain", "pidTuningRollPitchRatioSlider"], ["simplified_pitch_pi_gain", "pidTuningPitchPIGainSlider"], ["simplified_master_multiplier", "pidTuningMasterSlider"]];
-  L.push(section(t("pidTuningSliders"), modeTxt, m ? [bLegend(t("pidTuningSliderLow"), t("pidTuningSliderDefault"), t("pidTuningSliderHigh")), ...sl.map(([k, lk]) => { const [a, b] = split2(lk); return bSlider(k, a, b, false); })] : [bNote(meta.lang === "it" ? "Slider spenti: PID impostati a mano" : "Sliders OFF: PIDs set manually")]));
+  if (has("simplified_pids_mode")) L.push(section(t("pidTuningSliders"), modeTxt, m ? [bLegend(t("pidTuningSliderLow"), t("pidTuningSliderDefault"), t("pidTuningSliderHigh")), ...sl.map(([k, lk]) => { const [a, b] = split2(lk); return bSlider(k, a, b, false); })] : [bNote(meta.lang === "it" ? "Slider spenti: PID impostati a mano" : "Sliders OFF: PIDs set manually")]));
   const ax = [["roll", "ROLL", C.roll], ["pitch", "PITCH", C.pitch], ["yaw", "YAW", C.yaw]];
-  const heads = ["pidTuningProportional", "pidTuningIntegral", "pidTuningDerivative", "pidTuningDMax", "pidTuningFeedforward"].map((k) => plain(t(k)));
-  const rows = ax.map(([a, n, col]) => ({ label: n, color: col, cells: ["p_", "i_", "d_", "d_max_", "f_"].map((p) => ({ k: p + a, f: (st) => st[p + a], lock: a === "yaw" ? m === 2 : m > 0 })) }));
-  L.push(section("PID", m ? (meta.lang === "it" ? "calcolati dagli slider" : "set by sliders") : "", [bTable(heads, rows), bGroup(t("pidTuningAngle") + " / " + t("pidTuningHorizon")), bKV([
+  const sl0 = has("simplified_pids_mode");
+  const heads = ["pidTuningProportional", "pidTuningIntegral", "pidTuningDerivative", "pidTuningDMax", "pidTuningFeedforward"].map((k, i) => (i === 3 ? dLab() : plain(t(k))));
+  const rows = ax.map(([a, n, col]) => ({ label: n, color: col, cells: ["p_", "i_", "d_", "d_max_", "f_"].map((p) => ({ k: p + a, f: (st) => st[p + a], lock: sl0 && (a === "yaw" ? m === 2 : m > 0) })) }));
+  L.push(section("PID", sl0 && m ? (meta.lang === "it" ? "calcolati dagli slider" : "set by sliders") : "", [bTable(heads, rows), bGroup(t("pidTuningAngle") + " / " + t("pidTuningHorizon")), bKV(kvs([
     kv(t("pidTuningAngle") + " – " + t("pidTuningStrength"), "angle_p_gain"), kv(t("pidTuningLevelAngleLimit"), "angle_limit"),
-    kv(t("pidTuningHorizon") + " – " + t("pidTuningStrength"), "horizon_level_strength"), kv(t("pidTuningHorizon") + " – " + t("pidTuningTransition"), "horizon_limit_sticks")], 4)]));
+    kv(t("pidTuningHorizon") + " – " + t("pidTuningStrength"), "horizon_level_strength"), kv(t("pidTuningHorizon") + " – " + t("pidTuningTransition"), "horizon_limit_sticks")]), 4)]));
   const ffa = [t("pidTuningOptionOff"), t("pidTuningFeedforwardAveragingOption2Point"), t("pidTuningFeedforwardAveragingOption3Point"), t("pidTuningFeedforwardAveragingOption4Point")];
   const ira = ["OFF", "RP", "RPY", t("pidTuningItermRelaxAxesOptionRPInc"), t("pidTuningItermRelaxAxesOptionRPYInc")];
   const irOff = (st) => !st.iterm_relax;
   L.push(section(t("pidTuningPidSettings"), "", [
     bGroup(t("pidTuningFeedforwardGroup")),
-    bKV([kv(t("pidTuningFeedforwardJitter"), "feedforward_jitter_factor"), kv(t("pidTuningFeedforwardSmoothFactor"), "feedforward_smooth_factor"), kv(t("pidTuningFeedforwardAveraging"), "feedforward_averaging", (st) => ffa[st.feedforward_averaging]), kv(t("pidTuningFeedforwardBoost"), "feedforward_boost"), kv(t("pidTuningFeedforwardMaxRateLimit"), "feedforward_max_rate_limit"), kv(t("pidTuningFeedforwardTransition"), "feedforward_transition", (st) => (st.feedforward_transition / 100).toFixed(2))]),
+    bKV(kvs([kv(t("pidTuningFeedforwardJitter"), "feedforward_jitter_factor"), kv(t("pidTuningFeedforwardSmoothFactor"), "feedforward_smooth_factor"), kv(t("pidTuningFeedforwardAveraging"), "feedforward_averaging", (st) => ffa[st.feedforward_averaging]), kv(t("pidTuningFeedforwardBoost"), "feedforward_boost"), kv(t("pidTuningFeedforwardMaxRateLimit"), "feedforward_max_rate_limit"), kv(t("pidTuningFeedforwardTransition"), "feedforward_transition", (st) => (st.feedforward_transition / 100).toFixed(2))])),
     bGroup(t("pidTuningTpaGroup")),
-    bKV([kv(t("pidTuningTPAMode"), "tpa_mode", (st) => ["PD", "D"][st.tpa_mode]), kv(t("pidTuningTPARate"), "tpa_rate"), kv(t("pidTuningTPABreakPoint"), "tpa_breakpoint")]),
+    bKV(kvs([kv(t("pidTuningTPAMode"), "tpa_mode", (st) => ["PD", "D"][st.tpa_mode]), kv(t("pidTuningTPARate"), "tpa_rate"), kv(t("pidTuningTPABreakPoint"), "tpa_breakpoint")])),
     bGroup(t("pidTuningItermRelax") + " · " + t("pidTuningAntiGravity") + " · " + t("pidTuningItermRotation")),
-    bKV([kv(t("pidTuningItermRelax") + " – " + t("pidTuningItermRelaxAxes"), "iterm_relax", (st) => ira[st.iterm_relax], irOff), kv(t("pidTuningItermRelaxType"), ["iterm_relax_type", "iterm_relax"], (st) => (st.iterm_relax ? ["Gyro", "Setpoint"][st.iterm_relax_type] : "–"), irOff), kv(t("pidTuningItermRelaxCutoff"), ["iterm_relax_cutoff", "iterm_relax"], (st) => (st.iterm_relax ? st.iterm_relax_cutoff : "–"), irOff)]),
-    bKV([kv(t("pidTuningAntiGravity") + " – " + t("pidTuningAntiGravityGain"), "anti_gravity_gain", (st) => (st.anti_gravity_gain ? (st.anti_gravity_gain / 10).toFixed(1) : "OFF"), (st) => !st.anti_gravity_gain), kv(t("pidTuningItermRotation"), "iterm_rotation", (st) => onOff(st.iterm_rotation), (st) => !st.iterm_rotation)]),
-    bGroup(t("pidTuningDMaxSettingTitle")),
-    bKV([kv(t("pidTuningDMaxGain"), "d_max_gain"), kv(t("pidTuningDMaxAdvance"), "d_max_advance")]),
+    bKV(kvs([kv(t("pidTuningItermRelax") + " – " + t("pidTuningItermRelaxAxes"), "iterm_relax", (st) => ira[st.iterm_relax], irOff), kv(t("pidTuningItermRelaxType"), ["iterm_relax_type", "iterm_relax"], (st) => (st.iterm_relax ? ["Gyro", "Setpoint"][st.iterm_relax_type] : "–"), irOff), kv(t("pidTuningItermRelaxCutoff"), ["iterm_relax_cutoff", "iterm_relax"], (st) => (st.iterm_relax ? st.iterm_relax_cutoff : "–"), irOff)])),
+    bKV(kvs([kv(t("pidTuningAntiGravity") + " – " + t("pidTuningAntiGravityGain"), "anti_gravity_gain", (st) => (st.anti_gravity_gain ? (st.anti_gravity_gain / SPEC.anti_gravity_gain[3]).toFixed(1) : "OFF"), (st) => !st.anti_gravity_gain), kv(t("pidTuningItermRotation"), "iterm_rotation", (st) => onOff(st.iterm_rotation), (st) => !st.iterm_rotation)])),
+    bGroup(dLab() === "D Min" ? "D Min" : t("pidTuningDMaxSettingTitle")),
+    bKV(kvs([kv(t("pidTuningDMaxGain"), "d_max_gain"), kv(t("pidTuningDMaxAdvance"), "d_max_advance")])),
   ]));
-  L.push(section(t("pidTuningMotorSettings"), "", [bKV([
+  L.push(section(t("pidTuningMotorSettings"), "", [bKV(kvs([
     kv(t("pidTuningThrottleBoost"), "throttle_boost"), kv(t("pidTuningMotorOutputLimit"), "motor_output_limit"), kv(t("pidTuningIdleMinRpm"), "dyn_idle_min_rpm", (st) => st.dyn_idle_min_rpm || "0 (OFF)", (st) => !st.dyn_idle_min_rpm),
-    kv(t("pidTuningVbatSagCompensation"), "vbat_sag_compensation", (st) => st.vbat_sag_compensation || "OFF", (st) => !st.vbat_sag_compensation), kv(t("pidTuningThrustLinearization"), "thrust_linear", (st) => st.thrust_linear || "OFF", (st) => !st.thrust_linear)])]));
+    kv(t("pidTuningVbatSagCompensation"), "vbat_sag_compensation", (st) => st.vbat_sag_compensation || "OFF", (st) => !st.vbat_sag_compensation), kv(t("pidTuningThrustLinearization"), "thrust_linear", (st) => st.thrust_linear || "OFF", (st) => !st.thrust_linear)]))]));
+  const xs = extrasSection("pid"); if (xs) L.push(xs);
   return L;
 }
 function cardRates() {
   const ax = [["roll", "ROLL", C.roll], ["pitch", "PITCH", C.pitch], ["yaw", "YAW", C.yaw]];
-  const rows = ax.map(([a, n, col]) => ({ label: n, color: col, cells: [{ k: a + "_rc_rate", f: (st) => st[a + "_rc_rate"] * 10 }, { k: a + "_srate", f: (st) => st[a + "_srate"] * 10 }, { k: a + "_expo", f: (st) => (st[a + "_expo"] / 100).toFixed(2) }, { k: [a + "_rc_rate", a + "_srate"], f: (st) => Math.max(st[a + "_rc_rate"], st[a + "_srate"]) * 10 }] }));
-  return [section(t("pidTuningRateSetup"), t("pidTuningRatesType") + ": ACTUAL", [bTable([t("pidTuningRcRateActual"), t("pidTuningRateQuickRates"), t("pidTuningRcExpoRaceflight"), t("pidTuningMaxVel")], rows),
+  const rows = ax.map(([a, n, col]) => ({ label: n, color: col, cells: [{ k: a + "_rc_rate", f: (st) => shown(a + "_rc_rate", st) }, { k: a + "_srate", f: (st) => shown(a + "_srate", st) }, { k: a + "_expo", f: (st) => shown(a + "_expo", st) }, { k: [a + "_rc_rate", a + "_srate"], f: (st) => maxRate(a, st) }] }));
+  const rh = RATE_HEAD[S.rates_type] || RATE_HEAD[3];
+  return [section(t("pidTuningRateSetup"), t("pidTuningRatesType") + ": " + ((LOOKUPS.rates_type || [])[S.rates_type] || ""), [bTable([rh[0][0], rh[1][0], rh[2][0], t("pidTuningMaxVel")], rows),
     bGroup(t("pidTuningThrottleLimitType")),
     bKV([kv(t("receiverThrottleMid"), "thr_mid", (st) => (st.thr_mid / 100).toFixed(2)), kv(t("receiverThrottleExpo"), "thr_expo", (st) => (st.thr_expo / 100).toFixed(2)), kv(t("pidTuningThrottleLimitType"), ["throttle_limit_type", "throttle_limit_percent"], (st) => ["OFF", "SCALE", "CLIP"][st.throttle_limit_type] + (st.throttle_limit_type ? " " + st.throttle_limit_percent + "%" : ""), (st) => !st.throttle_limit_type)])])];
 }
 function cardFilters() {
-  const typ = ["PT1", "BIQUAD", "PT2", "PT3"], ST = t("pidTuningLowpassStatic"), DY = t("pidTuningLowpassDynamic");
+  const typ = LOOKUPS.gyro_lpf1_type || ["PT1", "BIQUAD", "PT2", "PT3"], ST = t("pidTuningLowpassStatic"), DY = t("pidTuningLowpassDynamic");
   const cf = noHz("pidTuningCenterFrequency"), co = noHz("pidTuningCutoffFrequency");
-  const lp1 = (p) => (st) => { const dyn = st[p + "_lpf1_dyn_min_hz"]; const a = dyn ? [DY, `Min ${dyn} Hz`, `Max ${st[p + "_lpf1_dyn_max_hz"]} Hz`] : [ST, `${st[p + "_lpf1_static_hz"]} Hz`]; if (dyn && p === "dterm") a.push(`Expo ${st.dterm_lpf1_dyn_expo}`); a.push(typ[st[p + "_lpf1_type"]]); return a; };
+  const lp1 = (p) => (st) => { const dyn = st[p + "_lpf1_dyn_min_hz"]; const a = dyn ? [DY, `Min ${dyn} Hz`, `Max ${st[p + "_lpf1_dyn_max_hz"]} Hz`] : [ST, `${st[p + "_lpf1_static_hz"]} Hz`]; if (dyn && p === "dterm" && has("dterm_lpf1_dyn_expo")) a.push(`Expo ${st.dterm_lpf1_dyn_expo}`); a.push(typ[st[p + "_lpf1_type"]]); return a; };
   const on1 = (p) => (st) => !!(st[p + "_lpf1_static_hz"] || st[p + "_lpf1_dyn_min_hz"]);
   const nz = (k) => (st) => !!st[k];
   const fsl = (k, sw, lk) => { const [a] = split2(lk); const on = !!S[sw]; const sub = (ba(sw) ? onOff(B[sw]) + " → " : "") + onOff(on); return bSlider(k, a, sub, !on); };
   const L = [];
-  L.push(section(meta.lang === "it" ? "Slider filtri" : "Filter sliders", "", [bLegend(t("pidTuningSliderHighFiltering"), t("pidTuningSliderDefaultFiltering"), t("pidTuningSliderLowFiltering")), fsl("simplified_gyro_filter_multiplier", "simplified_gyro_filter", "pidTuningGyroFilterSlider"), fsl("simplified_dterm_filter_multiplier", "simplified_dterm_filter", "pidTuningDTermFilterSlider")]));
+  if (has("simplified_gyro_filter")) L.push(section(meta.lang === "it" ? "Slider filtri" : "Filter sliders", "", [bLegend(t("pidTuningSliderHighFiltering"), t("pidTuningSliderDefaultFiltering"), t("pidTuningSliderLowFiltering")), fsl("simplified_gyro_filter_multiplier", "simplified_gyro_filter", "pidTuningGyroFilterSlider"), fsl("simplified_dterm_filter_multiplier", "simplified_dterm_filter", "pidTuningDTermFilterSlider")]));
   L.push(section(t("pidTuningNonProfileFilterSettings"), "", [
     bGroup(t("pidTuningGyroLowpassFiltersGroup")),
     bFilter(t("pidTuningGyroLowpass"), on1("gyro"), lp1("gyro"), ["gyro_lpf1_static_hz", "gyro_lpf1_dyn_min_hz", "gyro_lpf1_dyn_max_hz", "gyro_lpf1_type"]),
@@ -161,8 +170,8 @@ function cardFilters() {
     bFilter(t("pidTuningGyroNotchFilter"), nz("gyro_notch1_hz"), (st) => [`${cf} ${st.gyro_notch1_hz} Hz`, `${co} ${st.gyro_notch1_cutoff} Hz`], ["gyro_notch1_hz", "gyro_notch1_cutoff"]),
     bFilter(t("pidTuningGyroNotchFilter2"), nz("gyro_notch2_hz"), (st) => [`${cf} ${st.gyro_notch2_hz} Hz`, `${co} ${st.gyro_notch2_cutoff} Hz`], ["gyro_notch2_hz", "gyro_notch2_cutoff"]),
     bGroup(t("pidTuningRpmFilterGroup") + " · " + t("pidTuningDynamicNotchFilterGroup")),
-    bFilter(t("pidTuningRpmFilterGroup"), nz("rpm_filter_harmonics"), (st) => [`${t("pidTuningRpmHarmonics")} ${st.rpm_filter_harmonics}`, `Min ${st.rpm_filter_min_hz} Hz`, `Q ${st.rpm_filter_q}`, `${t("pidTuningRpmWeight").replace(/\s*\{\{index\}\}/, "")} ${st.rpm_filter_weights.slice(0, st.rpm_filter_harmonics).join("/")}`, `${noHz("pidTuningRpmFadeRangeHz")} ${st.rpm_filter_fade_range_hz} Hz`], ["rpm_filter_harmonics", "rpm_filter_min_hz", "rpm_filter_q", "rpm_filter_weights", "rpm_filter_fade_range_hz"]),
-    bFilter(t("pidTuningDynamicNotchFilterGroup"), nz("dyn_notch_count"), (st) => [`${t("pidTuningDynamicNotchCount")} ${st.dyn_notch_count}`, `Q ${st.dyn_notch_q}`, `Min ${st.dyn_notch_min_hz} Hz`, `Max ${st.dyn_notch_max_hz} Hz`], ["dyn_notch_count", "dyn_notch_q", "dyn_notch_min_hz", "dyn_notch_max_hz"]),
+    bFilter(t("pidTuningRpmFilterGroup"), nz("rpm_filter_harmonics"), (st) => [`${t("pidTuningRpmHarmonics")} ${st.rpm_filter_harmonics}`, `Min ${st.rpm_filter_min_hz} Hz`, `Q ${st.rpm_filter_q}`].concat(has("rpm_filter_weights") ? [`${t("pidTuningRpmWeight").replace(/\s*\{\{index\}\}/, "")} ${st.rpm_filter_weights.slice(0, st.rpm_filter_harmonics).join("/")}`] : [], has("rpm_filter_fade_range_hz") ? [`${noHz("pidTuningRpmFadeRangeHz")} ${st.rpm_filter_fade_range_hz} Hz`] : []), ["rpm_filter_harmonics", "rpm_filter_min_hz", "rpm_filter_q", "rpm_filter_weights", "rpm_filter_fade_range_hz"]),
+    bFilter(t("pidTuningDynamicNotchFilterGroup"), (st) => (has("dyn_notch_count") ? !!st.dyn_notch_count : true), (st) => (has("dyn_notch_count") ? [`${t("pidTuningDynamicNotchCount")} ${st.dyn_notch_count}`] : []).concat([`Q ${st.dyn_notch_q}`, `Min ${st.dyn_notch_min_hz} Hz`], has("dyn_notch_max_hz") ? [`Max ${st.dyn_notch_max_hz} Hz`] : []), ["dyn_notch_count", "dyn_notch_q", "dyn_notch_min_hz", "dyn_notch_max_hz"]),
   ]));
   L.push(section(t("pidTuningFilterSettings"), "", [
     bGroup(t("pidTuningDTermLowpassFiltersGroup")),
@@ -172,6 +181,7 @@ function cardFilters() {
     bFilter(t("pidTuningDTermNotchFiltersGroup"), nz("dterm_notch_hz"), (st) => [`${cf} ${st.dterm_notch_hz} Hz`, `${co} ${st.dterm_notch_cutoff} Hz`], ["dterm_notch_hz", "dterm_notch_cutoff"]),
     bFilter(t("pidTuningYawLowpassFiltersGroup"), nz("yaw_lowpass_hz"), (st) => [`${st.yaw_lowpass_hz} Hz`], ["yaw_lowpass_hz"]),
   ]));
+  const xs = extrasSection("filter"); if (xs) L.push(xs);
   return L;
 }
 const CARDS = { pid: cardPid, rates: cardRates, filter: cardFilters };

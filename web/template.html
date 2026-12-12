@@ -131,7 +131,7 @@ body.home .src{display:none}
 .ctb{display:flex;gap:8px}.ctb .btn{flex:1}
 .stats{border:1px solid var(--line);border-radius:14px;background:var(--box);padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}.stats b{display:block;font-size:22px}.stats span{font-size:12px;color:var(--dim)}
 .lshow{border:1px solid var(--line);border-radius:14px;background:var(--box);padding:14px;display:flex;flex-direction:column;gap:8px;font-size:13px}.lshow label{display:flex;gap:8px;align-items:center}
-.shead{display:flex;align-items:center;gap:14px}.sht{display:flex;flex-direction:column}.sht b{font-size:18px}
+.shead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.verb{margin-left:auto;font-weight:700}.sht{display:flex;flex-direction:column}.sht b{font-size:18px}
 @media(max-width:860px){.lbside{order:-1;flex-basis:100%}.stats,.lshow{display:none!important}.dstrip{flex-wrap:wrap}.dph{width:88px;height:62px}.dsn h1{font-size:22px}#pEdit{width:100%}.le .ld{width:44px;font-size:11.5px}}
 .ph{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ph img{width:120px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.dg .dphoto{grid-row:span 2}
 .card .it img{width:64px;height:48px;object-fit:cover;border-radius:6px;flex:none;background:none}
@@ -175,7 +175,7 @@ input.t{height:36px;border:1px solid var(--line);border-radius:7px;background:va
   </div>
 </section>
 <section class="drone" id="drone" aria-label="Tune sheet">
-  <div class="shead"><button class="btn" id="bBack">← Back</button><div class="sht"><span class="lk">TUNE SHEET</span><b id="sTune"></b></div></div>
+  <div class="shead"><button class="btn" id="bBack">← Back</button><div class="sht"><span class="lk">TUNE SHEET</span><b id="sTune"></b></div><button class="btn verb" id="sVer" title="Change the Betaflight version in the drone details"></button></div>
   <div class="dact">
     <button class="btn" id="bImport">Load from log / diff</button>
     <button class="btn" id="bDiff">Export diff</button>
@@ -276,6 +276,7 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
 <div class="dtop pro-only"><span class="seg" id="own" role="group" aria-label="Whose drone"><button data-o="mine">My drone</button><button data-o="client">Client</button></span></div>
 <div class="dg">
 <label class="f"><span id="nameLbl">Frame</span><input class="t" type="text" id="name" placeholder="e.g. AOS 10UL" autocomplete="off"></label>
+<label class="f"><span>Betaflight</span><select class="s" id="ver" aria-label="Betaflight version"></select></label>
 <label class="f"><span>Class</span><select class="s" data-d="cls"><option value="">—</option><option>Whoop</option><option>Cinewhoop</option><option>Toothpick</option><option>3"</option><option>5"</option><option>7"</option><option>10"</option><option>Other</option></select></label>
 <label class="f pro-only"><span>Tune</span><input class="t" type="text" id="tune" placeholder="e.g. Freestyle v2" autocomplete="off"></label>
 <label class="f"><span>Electronics (FC / ESC)</span><input class="t" data-d="elec" placeholder="e.g. F405 stack, 55A ESC" autocomplete="off"></label>
@@ -302,7 +303,6 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
 <div class="dlg" id="dSet"><div class="card">
   <div class="acts"><h2 style="margin-right:auto">Settings</h2><button class="btn" data-close>Close</button></div>
   <div class="sets">
-    <label class="srow"><span><b>Betaflight version</b><small>For this drone. Logs and diffs set it automatically.</small></span><select id="ver" aria-label="Betaflight version"><option value="2026.12">BF 2026.12</option><option value="2025.12">BF 2025.12</option></select></label>
     <div class="srow"><span><b>Field labels</b><small>Language of the Betaflight names on the sheets and screenshots.</small></span><span class="seg" id="lang"><button data-l="en">English</button><button data-l="it">Italiano</button></span></div>
     <div class="srow"><span><b>Mode</b><small id="modeTip"></small></span><span class="seg" id="mode"><button data-m="hobby">Hobbyist</button><button data-m="pro">Pro (beta)</button></span></div>
     <div class="srow"><span><b>About</b><small>Credits, license and source code.</small></span><button class="btn" id="aboutLink">About</button></div>
@@ -323,7 +323,7 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
     <p>Source code, downloads and changelog: <a href="https://github.com/IMFPV/drone-tune-book" target="_blank" rel="noopener">github.com/IMFPV/drone-tune-book</a></p>
     <h3>Credits</h3>
     <ul>
-      <li><b>Betaflight</b> firmware: simplified tuning slider formulas, default values and ranges are derived from its source code. GPL-3.0-or-later.</li>
+      <li><b>Betaflight</b> firmware, 4.0 to the latest release: setting names, default values, ranges and the simplified tuning slider formulas are taken from each version's source code and checked against its simulator (SITL). GPL-3.0-or-later.</li>
       <li><b>Betaflight Configurator</b>: field labels and their translations come from its language files. GPL-3.0.</li>
       <li><b>Inter</b> font by Rasmus Andersson and the Inter Project Authors. SIL Open Font License 1.1.</li>
       <li>Desktop app built with <b>Electron</b> (MIT) and Chromium (see the license files included with the app).</li>
@@ -371,6 +371,7 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
 
 <script>
 /*CORE*/
+/*VERSIONS*/
 const LBL = /*LABELS*/;
 </script>
 <script>
@@ -382,6 +383,31 @@ const pref = (() => { try { return JSON.parse(localStorage.getItem("imfpv-pref")
 const savePref = () => { try { localStorage.setItem("imfpv-pref", JSON.stringify({ version: meta.version, lang: meta.lang, tab: meta.tab, mode: meta.mode })); } catch (e) {} };
 
 const meta = { mode: pref.mode || "hobby", owner: "mine", name: "", tune: "", step: null, drone: {}, version: pref.version || "2026.12", lang: pref.lang || "en", tab: pref.tab || "pid", baseLabel: "Betaflight defaults" };
+// Betaflight versions added after this build: the desktop app fetches them from GitHub and keeps a copy
+const VERSIONS_URL = "https://raw.githubusercontent.com/IMFPV/drone-tune-book/main/versions/";
+try { (JSON.parse(localStorage.getItem("ddb-versions") || "[]") || []).forEach((d) => { if (d && d.id && !VERSIONS[d.id] && d.alias && d.settings) { if (!VER_ORDER.includes(d.id)) VER_ORDER.unshift(d.id); registerVersion(d); } }); } catch (e) {}
+async function updateVersions() {
+  if (!window.imfpv) return; // the claude.ai page can't reach GitHub; it gets new versions with each update
+  try {
+    const man = await (await fetch(VERSIONS_URL + "manifest.json", { cache: "no-store" })).json();
+    const fresh = (man.versions || []).filter((v) => /^[0-9.]+$/.test(v) && !VERSIONS[v]);
+    if (!fresh.length) return;
+    const cache = JSON.parse(localStorage.getItem("ddb-versions") || "[]");
+    for (const v of fresh) {
+      const d = await (await fetch(VERSIONS_URL + v + ".json", { cache: "no-store" })).json();
+      if (!d || d.id !== v || !d.alias || !d.settings) continue;
+      if (!VER_ORDER.includes(v)) VER_ORDER.unshift(v);
+      VER_ORDER.sort((a, b) => { const p = (x) => x.split(".").map(Number); const [a1, a2] = p(a), [b1, b2] = p(b); return b1 - a1 || b2 - a2; });
+      registerVersion(d); cache.push(d);
+    }
+    localStorage.setItem("ddb-versions", JSON.stringify(cache));
+    $("#ver").innerHTML = versionList().map((v) => `<option value="${v.id}">Betaflight ${esc(v.label)}</option>`).join(""); $("#ver").value = meta.version;
+    const n = $("#hWhere"); n.textContent = `New Betaflight ${fresh.length === 1 ? "version" : "versions"} added: ${fresh.join(", ")} · ` + n.textContent;
+  } catch (e) {}
+}
+if (!knownVersion(meta.version)) meta.version = LATEST;
+useVersion(meta.version);
+function setVersion(v) { meta.version = v; useVersion(v); const sel = document.getElementById("ver"); if (sel) sel.value = v; }
 let S = sheetDefaults(meta.version);
 let B = bfDefaults(meta.version);
 const prev = { itermRelax: 1, ag: 80, vbat: 100, thr: 100, gyroStatic: 100, gyroDynMin: 200, gyroDynMax: 500, gyroMode: 1, gyroL2: 250, n1: [400, 300], n2: [400, 300], rpm: 1, dn: 3, dtStatic: 100, dtDynMin: 100, dtDynMax: 250, dtMode: 1, dtL2: 250, dtN: [260, 160], yaw: 100 };
@@ -411,6 +437,49 @@ sp("dterm_lpf1_dyn_expo", [0, 10, 1, 1, 0]); sp("yaw_lowpass_hz", [1, 500, 1, 1,
 sp("roll_rc_rate pitch_rc_rate yaw_rc_rate roll_srate pitch_srate yaw_srate", [10, 2000, 10, 0.1, 0]);
 sp("roll_expo pitch_expo yaw_expo thr_mid thr_expo", [0, 1, 0.01, 100, 2]); sp("throttle_limit_percent", [25, 100, 1, 1, 0]);
 
+const BASE_SPEC = JSON.parse(JSON.stringify(SPEC));
+const RATE_SPEC = { // per rates type: [rc_rate, srate, expo] as [min, max, step, scale, dec] in display units
+  0: [[0.01, 2.55, 0.01, 100, 2], [0, 1, 0.01, 100, 2], [0, 1, 0.01, 100, 2]],
+  1: [[10, 2000, 10, 0.1, 0], [0, 255, 1, 1, 0], [0, 100, 1, 1, 0]],
+  2: [[0.01, 2.55, 0.01, 100, 2], [0, 1, 0.01, 100, 2], [0, 1, 0.01, 100, 2]],
+  3: [[10, 2000, 10, 0.1, 0], [10, 2000, 10, 0.1, 0], [0, 1, 0.01, 100, 2]],
+  4: [[0.01, 2.55, 0.01, 100, 2], [10, 2000, 10, 0.1, 0], [0, 1, 0.01, 100, 2]],
+};
+const RATE_HEAD = {
+  0: [["RC Rate", "Rate"], ["Super Rate", "Super"], ["RC Expo", "Expo"]], 1: [["Rate", "Rate"], ["Acro+", "Acro+"], ["Expo", "Expo"]],
+  2: [["RC Rate", "Rate"], ["Rate", "Rate"], ["RC Curve", "Curve"]], 3: [["Center Sensitivity", "Center"], ["Max Rate", "Max"], ["Expo", "Expo"]],
+  4: [["RC Rate", "Rate"], ["Max Rate", "Max"], ["Expo", "Expo"]],
+};
+function applyVersionSpec() {
+  for (const k of Object.keys(BASE_SPEC)) SPEC[k] = BASE_SPEC[k].slice();
+  const vd = vdata(meta.version);
+  if (vd) for (const k of Object.keys(BASE_SPEC)) {
+    const st = vd.settings[cliName(k.split(".")[0])]; if (!st || st.min === undefined) continue;
+    let sc = SPEC[k][3];
+    if (k === "anti_gravity_gain" && st.max > 1000) { sc = 1000; SPEC[k] = [0, 0, 0.1, 1000, 1]; }
+    if (/_rc_rate$|_srate$|_expo$/.test(k) && !/^thr_/.test(k)) continue;
+    SPEC[k][0] = Math.max(SPEC[k][0] * 0, st.min / sc); SPEC[k][1] = st.max / sc;
+    if (SPEC[k][4] === 0 && sc === 1) SPEC[k][0] = st.min;
+  }
+  const rt = RATE_SPEC[S.rates_type] || RATE_SPEC[3];
+  for (const a of ["roll", "pitch", "yaw"]) { SPEC[a + "_rc_rate"] = rt[0].slice(); SPEC[a + "_srate"] = rt[1].slice(); SPEC[a + "_expo"] = rt[2].slice(); }
+  for (const c of extrasOf(meta.version)) { const st = vd.settings[c]; SPEC[c] = st && st.min !== undefined ? [st.min, st.max, 1, 1, 0] : [0, 65535, 1, 1, 0]; }
+}
+// full-stick rate in deg/s, as in Betaflight's rc.c
+function maxRate(a, st = S) {
+  const rc = st[a + "_rc_rate"], sr = st[a + "_srate"], ty = st.rates_type;
+  if (ty === 0) { let r = rc / 100; if (r > 2) r += 14.54 * (r - 2); return Math.round(200 * r / Math.min(1, Math.max(0.01, 1 - sr / 100))); }
+  if (ty === 1) return Math.round(10 * rc * (1 + sr / 100));
+  if (ty === 2) return Math.round(2000 / Math.min(1, Math.max(0.01, 1 - sr / 100)) * (rc / 1000));
+  if (ty === 4) return Math.max(sr * 10, rc * 2);
+  return Math.max(rc, sr) * 10;
+}
+const lk = (k) => (LOOKUPS[k] || []).map((x, i) => [i, x]);
+const human = (c) => c.replace(/_/g, " ").replace(/^./, (x) => x.toUpperCase());
+function extrasBox(tab) {
+  const ks = extrasOf(meta.version, tab); if (!ks.length) return "";
+  return `<section class="box"><h3>Other settings in Betaflight ${esc(vdata(meta.version).label)}</h3><div class="row" style="padding-left:0">${ks.map((c) => LOOKUPS[c] ? sel(c, human(c), lk(c)) : num(c, human(c))).join("")}</div></section>`;
+}
 const getRaw = (k, st = S) => { const [a, i] = k.split("."); return i === undefined ? st[a] : st[a][+i]; };
 const setRaw = (k, v) => { const [a, i] = k.split("."); if (i === undefined) S[a] = v; else S[a][+i] = v; };
 const shown = (k, st = S) => { const s = SPEC[k]; const v = getRaw(k, st) / s[3]; return s[4] ? v.toFixed(s[4]) : String(Math.round(v)); };
@@ -419,15 +488,15 @@ const changed = (k) => meta.mode === "pro" && String(getRaw(k, S)) !== String(ge
 // ---------- state predicates ----------
 const P = {
   pidsOff: () => !S.simplified_pids_mode,
-  rpLocked: () => S.simplified_pids_mode > 0,
-  yawLocked: () => S.simplified_pids_mode === 2,
+  rpLocked: () => has("simplified_pids_mode") && S.simplified_pids_mode > 0,
+  yawLocked: () => has("simplified_pids_mode") && S.simplified_pids_mode === 2,
   gL1: () => !!(S.gyro_lpf1_static_hz || S.gyro_lpf1_dyn_min_hz), gL1dyn: () => !!S.gyro_lpf1_dyn_min_hz, gL1st: () => !S.gyro_lpf1_dyn_min_hz && !!S.gyro_lpf1_static_hz,
   gL2: () => !!S.gyro_lpf2_static_hz, gN1: () => !!S.gyro_notch1_hz, gN2: () => !!S.gyro_notch2_hz,
-  rpm: () => !!S.rpm_filter_harmonics, dn: () => !!S.dyn_notch_count,
+  rpm: () => !!S.rpm_filter_harmonics, dn: () => (has("dyn_notch_count") ? !!S.dyn_notch_count : true),
   dL1: () => !!(S.dterm_lpf1_static_hz || S.dterm_lpf1_dyn_min_hz), dL1dyn: () => !!S.dterm_lpf1_dyn_min_hz, dL1st: () => !S.dterm_lpf1_dyn_min_hz && !!S.dterm_lpf1_static_hz,
   dL2: () => !!S.dterm_lpf2_static_hz, dN: () => !!S.dterm_notch_hz, yL: () => !!S.yaw_lowpass_hz,
   ir: () => !!S.iterm_relax, ag: () => !!S.anti_gravity_gain, vb: () => !!S.vbat_sag_compensation, tl: () => !!S.thrust_linear,
-  gSl: () => !!S.simplified_gyro_filter, dSl: () => !!S.simplified_dterm_filter,
+  gSl: () => has("simplified_gyro_filter") && !!S.simplified_gyro_filter, dSl: () => has("simplified_dterm_filter") && !!S.simplified_dterm_filter,
   gSlDis: () => !S.simplified_gyro_filter || (!S.gyro_lpf1_static_hz && !S.gyro_lpf1_dyn_min_hz && !S.gyro_lpf2_static_hz),
   dSlDis: () => !S.simplified_dterm_filter || (!S.dterm_lpf1_static_hz && !S.dterm_lpf1_dyn_min_hz && !S.dterm_lpf2_static_hz),
   rpm2: () => S.rpm_filter_harmonics >= 2, rpm3: () => S.rpm_filter_harmonics >= 3,
@@ -442,11 +511,12 @@ const slider = (k, lk, dis) => { const [a, b] = split2(lk); return `<div class="
 const typeOpts = ["PT1", "BIQUAD", "PT2", "PT3"].map((x, i) => [i, x]);
 const modeOpts = () => [[0, t("pidTuningLowpassStatic")], [1, t("pidTuningLowpassDynamic")]];
 
+const dLab = () => ((vdata(meta.version) || {}).dsem === "dmin" ? "D Min" : "D Max");
 function viewPid() {
   const ax = [["roll", "ROLL", "var(--roll)"], ["pitch", "PITCH", "var(--pitch)"], ["yaw", "YAW", "var(--yaw)"]];
   const cell = (k, dis) => `<label class="f" data-w="${k}"><input class="n" type="number" inputmode="numeric" data-k="${k}" data-dis="${dis}" min="${SPEC[k][0]}" max="${SPEC[k][1]}" step="1" aria-label="${k}"></label>`;
   return `<div class="cols"><div class="col">
-  <section class="box"><h3>${esc(t("pidTuningSliders"))}</h3>
+  <section class="box" data-need="simplified_pids_mode"><h3>${esc(t("pidTuningSliders"))}</h3>
     <div class="row" style="padding:0;margin-bottom:10px">${sel("simplified_pids_mode", t("pidTuningSliderPidsMode"), [[0, t("pidTuningOptionOff")], [1, t("pidTuningOptionRP")], [2, t("pidTuningOptionRPY")]])}</div>
     <div class="scale"><span></span><span></span><div><span>${esc(t("pidTuningSliderLow"))}</span><span>${esc(t("pidTuningSliderDefault"))}</span><span>${esc(t("pidTuningSliderHigh"))}</span></div></div>
     ${slider("simplified_d_gain", "pidTuningDGainSlider", "pidsOff")}${slider("simplified_pi_gain", "pidTuningPIGainSlider", "pidsOff")}${slider("simplified_feedforward_gain", "pidTuningResponseSlider", "pidsOff")}
@@ -454,7 +524,7 @@ function viewPid() {
     ${slider("simplified_d_max_gain", "pidTuningDMaxGainSlider", "pidsOff")}${slider("simplified_i_gain", "pidTuningIGainSlider", "pidsOff")}${slider("simplified_pitch_d_gain", "pidTuningRollPitchRatioSlider", "pidsOff")}${slider("simplified_pitch_pi_gain", "pidTuningPitchPIGainSlider", "pidsOff")}${slider("simplified_master_multiplier", "pidTuningMasterSlider", "pidsOff")}
   </section>
   <section class="box"><div class="pt">
-    <span></span>${["pidTuningProportional", "pidTuningIntegral", "pidTuningDerivative", "pidTuningDMax", "pidTuningFeedforward"].map((k, i) => `<div class="h"><span class="lg">${t(k).replace(/<(?!\/?b>)[^>]+>/g, "")}</span><b class="sh">${["P", "I", "D", "D Max", "FF"][i]}</b></div>`).join("")}
+    <span></span>${["pidTuningProportional", "pidTuningIntegral", "pidTuningDerivative", "pidTuningDMax", "pidTuningFeedforward"].map((k, i) => `<div class="h"><span class="lg">${i === 3 ? dLab() : t(k).replace(/<(?!\/?b>)[^>]+>/g, "")}</span><b class="sh">${["P", "I", "D", dLab(), "FF"][i]}</b></div>`).join("")}
     ${ax.map(([a, n, c]) => { const d = a === "yaw" ? "yawLocked" : "rpLocked"; return `<div class="ax" style="background:${c}">${n}</div>${cell("p_" + a, d)}${cell("i_" + a, d)}${cell("d_" + a, d)}${cell("d_max_" + a, d)}${cell("f_" + a, d)}`; }).join("")}
   </div><div class="warn" data-show="rpLocked">Locked fields are calculated by the sliders, as in Betaflight.</div></section>
   <section class="box"><div class="grp">${esc(t("pidTuningAngle"))} / ${esc(t("pidTuningHorizon"))}</div>
@@ -472,25 +542,25 @@ function viewPid() {
     ${tog("ag", t("pidTuningAntiGravity"), "ag")}
     ${show("ag", num("anti_gravity_gain", t("pidTuningAntiGravityGain")))}
     ${tog("rot", t("pidTuningItermRotation"), "rot")}
-    <div class="grp">${esc(t("pidTuningDMaxSettingTitle"))}</div>
+    <div class="grp">${(vdata(meta.version) || {}).dsem === "dmin" ? "D Min" : esc(t("pidTuningDMaxSettingTitle"))}</div>
     <div class="row">${num("d_max_gain", t("pidTuningDMaxGain"))}${num("d_max_advance", t("pidTuningDMaxAdvance"))}</div>
   </section>
   <section class="box"><h3>${esc(t("pidTuningMotorSettings"))}</h3>
     <div class="row" style="padding-left:0">${num("throttle_boost", t("pidTuningThrottleBoost"))}${num("motor_output_limit", t("pidTuningMotorOutputLimit"))}${num("dyn_idle_min_rpm", t("pidTuningIdleMinRpm"))}</div>
     ${tog("vb", t("pidTuningVbatSagCompensation"), "vb")}${show("vb", num("vbat_sag_compensation", "%"))}
     ${tog("tl", t("pidTuningThrustLinearization"), "tl")}${show("tl", num("thrust_linear", "%"))}
-  </section></div></div>`;
+  </section>${extrasBox("pid")}</div></div>`;
 }
 
 function viewRates() {
   const ax = [["roll", "controlAxisRoll", "var(--roll)"], ["pitch", "controlAxisPitch", "var(--pitch)"], ["yaw", "controlAxisYaw", "var(--yaw)"]];
   const c = (k) => `<label class="f" data-w="${k}"><input class="n" type="number" inputmode="decimal" data-k="${k}" min="${SPEC[k][0]}" max="${SPEC[k][1]}" step="${SPEC[k][2]}" aria-label="${k}"></label>`;
   return `<div class="cols"><div class="col">
-  <section class="box"><div class="grp">${esc(t("pidTuningRatesType"))}<span class="msg">ACTUAL</span></div>
-  <div class="pt rt"><span></span>${[["pidTuningRcRateActual", "Center"], ["pidTuningRateQuickRates", "Max"], ["pidTuningRcExpoRaceflight", "Expo"], ["pidTuningMaxVel", "°/s"]].map(([k, s]) => `<div class="h"><span class="lg">${esc(t(k))}</span><b class="sh">${s}</b></div>`).join("")}
+  <section class="box"><div class="row" style="padding:0 0 10px">${sel("rates_type", t("pidTuningRatesType"), lk("rates_type"))}</div>
+  <div class="pt rt"><span></span>${(RATE_HEAD[S.rates_type] || RATE_HEAD[3]).concat([[t("pidTuningMaxVel"), "°/s"]]).map(([l, s]) => `<div class="h"><span class="lg">${esc(l)}</span><b class="sh">${esc(s)}</b></div>`).join("")}
   ${ax.map(([a, l, col]) => `<div class="ax" style="background:${col}">${esc(t(l).replace(/\s*\[.\]/, ""))}</div>${c(a + "_rc_rate")}${c(a + "_srate")}${c(a + "_expo")}<div class="mv" data-mv="${a}"></div>`).join("")}
   </div>
-  <div class="row" style="padding:12px 0 0"><button class="btn" data-act="wob">Wobble rates 200 / 200 / 0</button><button class="btn" data-act="bfr">BF default rates</button></div>
+  <div class="row" style="padding:12px 0 0">${(LOOKUPS.rates_type || []).includes("ACTUAL") ? '<button class="btn" data-act="wob">Wobble rates 200 / 200 / 0 (Actual)</button>' : ""}<button class="btn" data-act="bfr">BF default rates</button></div>
   </section></div><div class="col">
   <section class="box"><div class="grp">${esc(t("pidTuningThrottleLimitType"))}</div>
   <div class="row">${sel("throttle_limit_type", t("pidTuningThrottleLimitType"), [[0, "OFF"], [1, "SCALE"], [2, "CLIP"]])}${num("throttle_limit_percent", t("pidTuningThrottleLimitPercent"))}</div>
@@ -501,16 +571,16 @@ function viewRates() {
 function viewFilters() {
   const fs = (act, k, lk, dis) => `<div class="sl flt" data-w="${k}" data-disw="${dis}"><button class="tg" data-act="${act}" data-on="${act}" role="switch" aria-label="${esc(t(lk))}"></button><div class="lb">${esc(t(lk))}</div><b data-v="${k}"></b><input type="range" data-k="${k}" data-dis="${dis}" min="0.1" max="2" step="0.05" aria-label="${esc(t(lk))}"><div class="old" data-old="${k}" hidden><i></i></div></div>`;
   const hz = t("pidTuningStaticCutoffFrequency"), mn = t("pidTuningMinCutoffFrequency"), mx = t("pidTuningMaxCutoffFrequency"), ty = t("pidTuningLowpassFilterType");
-  return `<section class="box">
+  return `<section class="box" data-need="simplified_gyro_filter">
     <div class="scale flt"><span></span><span></span><span></span><div><span>${esc(t("pidTuningSliderHighFiltering"))}</span><span>${esc(t("pidTuningSliderDefaultFiltering"))}</span><span>${esc(t("pidTuningSliderLowFiltering"))}</span></div></div>
     ${fs("gsl", "simplified_gyro_filter_multiplier", "pidTuningGyroFilterSlider", "gSlDis")}${fs("dsl", "simplified_dterm_filter_multiplier", "pidTuningDTermFilterSlider", "dSlDis")}
   </section>
   <div class="cols"><section class="box"><h3>${esc(t("pidTuningNonProfileFilterSettings"))}</h3>
     <div class="grp">${esc(t("pidTuningGyroLowpassFiltersGroup"))}</div>
     ${tog("gl1", t("pidTuningGyroLowpass"), "gL1")}
-    ${show("gL1", `<label class="f" data-w="gmode"><span>${esc(t("pidTuningGyroLowpassMode"))}</span><select class="s" data-mode="g">${modeOpts().map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></label><span data-show="gL1st" class="ct">${num("gyro_lpf1_static_hz", hz, "gSl")}</span><span data-show="gL1dyn" class="ct">${num("gyro_lpf1_dyn_min_hz", mn, "gSl")}${num("gyro_lpf1_dyn_max_hz", mx, "gSl")}</span>${sel("gyro_lpf1_type", ty, typeOpts)}`)}
+    ${show("gL1", `<label class="f" data-w="gmode"><span>${esc(t("pidTuningGyroLowpassMode"))}</span><select class="s" data-mode="g">${modeOpts().map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></label><span data-show="gL1st" class="ct">${num("gyro_lpf1_static_hz", hz, "gSl")}</span><span data-show="gL1dyn" class="ct">${num("gyro_lpf1_dyn_min_hz", mn, "gSl")}${num("gyro_lpf1_dyn_max_hz", mx, "gSl")}</span>${sel("gyro_lpf1_type", ty, lk("gyro_lpf1_type"))}`)}
     ${tog("gl2", t("pidTuningGyroLowpass2"), "gL2")}
-    ${show("gL2", num("gyro_lpf2_static_hz", hz, "gSl") + sel("gyro_lpf2_type", ty, typeOpts))}
+    ${show("gL2", num("gyro_lpf2_static_hz", hz, "gSl") + sel("gyro_lpf2_type", ty, lk("gyro_lpf2_type")))}
     <div class="grp">${esc(t("pidTuningGyroNotchFiltersGroup"))}</div>
     ${tog("gn1", t("pidTuningGyroNotchFilter"), "gN1")}${show("gN1", num("gyro_notch1_hz", t("pidTuningCenterFrequency")) + num("gyro_notch1_cutoff", t("pidTuningCutoffFrequency")))}
     ${tog("gn2", t("pidTuningGyroNotchFilter2"), "gN2")}${show("gN2", num("gyro_notch2_hz", t("pidTuningCenterFrequency")) + num("gyro_notch2_cutoff", t("pidTuningCutoffFrequency")))}
@@ -525,19 +595,20 @@ function viewFilters() {
   <section class="box"><h3>${esc(t("pidTuningFilterSettings"))}</h3>
     <div class="grp">${esc(t("pidTuningDTermLowpassFiltersGroup"))}</div>
     ${tog("dl1", t("pidTuningDTermLowpass"), "dL1")}
-    ${show("dL1", `<label class="f" data-w="dmode"><span>${esc(t("pidTuningGyroLowpassMode"))}</span><select class="s" data-mode="d">${modeOpts().map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></label><span data-show="dL1st" class="ct">${num("dterm_lpf1_static_hz", hz, "dSl")}</span><span data-show="dL1dyn" class="ct">${num("dterm_lpf1_dyn_min_hz", mn, "dSl")}${num("dterm_lpf1_dyn_max_hz", mx, "dSl")}${num("dterm_lpf1_dyn_expo", t("pidTuningDTermLowpassDynExpo"))}</span>${sel("dterm_lpf1_type", ty, typeOpts)}`)}
+    ${show("dL1", `<label class="f" data-w="dmode"><span>${esc(t("pidTuningGyroLowpassMode"))}</span><select class="s" data-mode="d">${modeOpts().map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></label><span data-show="dL1st" class="ct">${num("dterm_lpf1_static_hz", hz, "dSl")}</span><span data-show="dL1dyn" class="ct">${num("dterm_lpf1_dyn_min_hz", mn, "dSl")}${num("dterm_lpf1_dyn_max_hz", mx, "dSl")}${num("dterm_lpf1_dyn_expo", t("pidTuningDTermLowpassDynExpo"))}</span>${sel("dterm_lpf1_type", ty, lk("dterm_lpf1_type"))}`)}
     ${tog("dl2", t("pidTuningDTermLowpass2"), "dL2")}
-    ${show("dL2", num("dterm_lpf2_static_hz", hz, "dSl") + sel("dterm_lpf2_type", ty, typeOpts))}
+    ${show("dL2", num("dterm_lpf2_static_hz", hz, "dSl") + sel("dterm_lpf2_type", ty, lk("dterm_lpf2_type")))}
     <div class="grp">${esc(t("pidTuningDTermNotchFiltersGroup"))}</div>
     ${tog("dn2", t("pidTuningDTermNotchFiltersGroup"), "dN")}${show("dN", num("dterm_notch_hz", t("pidTuningCenterFrequency")) + num("dterm_notch_cutoff", t("pidTuningCutoffFrequency")))}
     <div class="grp">${esc(t("pidTuningYawLowpassFiltersGroup"))}</div>
     ${tog("yl", t("pidTuningYawLowpassFiltersGroup"), "yL")}${show("yL", num("yaw_lowpass_hz", hz))}
-  </section></div>`;
+  </section></div>${extrasBox("filter")}`;
 }
 
 const TABS = [["pid", "pidTuningSubTabPid", viewPid], ["rates", "pidTuningSubTabRates", viewRates], ["filter", "pidTuningSubTabFilter", viewFilters]];
 
 function render() {
+  applyVersionSpec();
   $("#tabs").innerHTML = TABS.map(([id, lk]) => `<button data-tab="${id}" class="${meta.tab === id ? "on" : ""}">${esc(t(lk))}</button>`).join("");
   $("#main").innerHTML = TABS.find((x) => x[0] === meta.tab)[2]();
   document.querySelectorAll("#lang button").forEach((b) => b.classList.toggle("on", b.dataset.l === meta.lang));
@@ -572,7 +643,8 @@ function refresh() {
     el.classList.toggle("on", on); el.setAttribute("aria-checked", on);
     const ks = onMap[o] || []; el.classList.toggle("chg", meta.mode === "pro" && ks.some((k) => !!S[k] !== !!B[k]));
   });
-  document.querySelectorAll("[data-mv]").forEach((el) => { const a = el.dataset.mv; el.textContent = Math.max(S[a + "_rc_rate"], S[a + "_srate"]) * 10; });
+  document.querySelectorAll("[data-mv]").forEach((el) => { el.textContent = maxRate(el.dataset.mv); });
+  hideMissing();
   const n = Object.keys(S).filter((k) => String(S[k]) !== String(B[k])).length;
   $("#baseInfo").innerHTML = `<i></i>highlighted = differs from <b>${esc(meta.baseLabel)}</b> · ${n} ${n === 1 ? "value changed" : "values changed"}`;
   renderSource();
@@ -580,6 +652,15 @@ function refresh() {
   scheduleSave();
 }
 
+const ON_KEYS = { ir: ["iterm_relax"], ag: ["anti_gravity_gain"], rot: ["iterm_rotation"], vb: ["vbat_sag_compensation"], tl: ["thrust_linear"], gsl: ["simplified_gyro_filter"], dsl: ["simplified_dterm_filter"], gl1: ["gyro_lpf1_static_hz"], gl2: ["gyro_lpf2_static_hz"], gn1: ["gyro_notch1_hz"], gn2: ["gyro_notch2_hz"], rpm: ["rpm_filter_harmonics"], dn: ["dyn_notch_count"], dl1: ["dterm_lpf1_static_hz"], dl2: ["dterm_lpf2_static_hz"], dn2: ["dterm_notch_hz"], yl: ["yaw_lowpass_hz"] };
+function hideMissing() {
+  const hk = (k) => has(k.split(".")[0]);
+  document.querySelectorAll("#main [data-w]").forEach((el) => { const k = el.dataset.w; if (k === "gmode") el.hidden = !has("gyro_lpf1_dyn_min_hz"); else if (k === "dmode") el.hidden = !has("dterm_lpf1_dyn_min_hz"); else if (!hk(k)) el.hidden = true; });
+  document.querySelectorAll("#main .tg").forEach((el) => { const ks = ON_KEYS[el.dataset.act]; if (ks && !ks.some(hk)) (el.closest(".sw") || el.closest(".sl") || el).hidden = true; });
+  document.querySelectorAll("#main [data-need]").forEach((el) => (el.hidden = !has(el.dataset.need)));
+  document.querySelectorAll("#main select[data-k]").forEach((s) => { const L = LOOKUPS[s.dataset.k]; if (L) [...s.options].forEach((o) => (o.hidden = +o.value >= L.length)); });
+  document.querySelectorAll("#main .grp").forEach((g) => { let n = g.nextElementSibling, any = false; while (n && !n.classList.contains("grp") && n.tagName !== "H3") { if (!n.hidden && (n.offsetParent !== null || n.querySelector("[data-k]:not([hidden])"))) { any = true; break; } n = n.nextElementSibling; } g.hidden = !any; });
+}
 function renderSource() {
   const s = meta.source, el = $("#srcInfo");
   if (!s) { el.hidden = true; el.innerHTML = ""; return; }
@@ -661,6 +742,7 @@ function syncView() {
   $("#cSrc").textContent = meta.source ? (meta.source.kind === "log" ? "Values from log " : "Values from diff ") + [meta.source.file, (meta.source.detail || "").split(" · ").slice(0, 2).join(" · ")].filter(Boolean).join(" · ") : "";
   $("#sTune").textContent = (nm || "New drone") + (tuneLabel() ? " · " + tuneLabel() : "");
   $("#bBack").textContent = "← " + (nm || "Drone");
+  $("#sVer").textContent = "Betaflight " + ((vdata(meta.version) || {}).label || meta.version);
   const cr = $("#crumb");
   if (document.body.classList.contains("dpage")) cr.innerHTML = `<button data-go="home">Hangar</button><span>/</span><b>${esc(nm || "New drone")}</b>`;
   else cr.innerHTML = `<button data-go="home">Hangar</button><span>/</span><button data-go="drone">${esc(nm || "New drone")}</button><span>/</span><b>Tune sheet</b>`;
@@ -724,12 +806,12 @@ document.addEventListener("input", (e) => {
 document.addEventListener("change", (e) => {
   const el = e.target;
   if (el.dataset.d) { meta.drone[el.dataset.d] = el.value; syncDrone(); scheduleSave(); return; }
-  if (el.id === "ver") { meta.version = el.value; B = meta.baseLabel === "Betaflight defaults" ? bfDefaults(meta.version) : B; savePref(); refresh(); syncView(); return; }
+  if (el.id === "ver") { const from = meta.version, to = el.value; const fresh = JSON.stringify(S) === JSON.stringify(sheetDefaults(from)); S = fresh ? sheetDefaults(to) : convertState(S, from, to); B = meta.baseLabel === "Betaflight defaults" ? bfDefaults(to) : convertState(B, from, to); setVersion(to); savePref(); render(); syncView(); if (curId) addLog({ kind: "note", title: `Betaflight ${from} → ${to}`, text: "Firmware version changed on the sheet; matching settings were carried over." }); return; }
   if (el.id === "name") { meta.name = el.value; return; }
   if (el.dataset.mode) { setMode(el.dataset.mode, +el.value); recompute(el.dataset.mode); refresh(); return; }
   const k = el.dataset.k; if (!k || el.type === "range") return;
   meta.step = null;
-  if (el.tagName === "SELECT") { setRaw(k, +el.value); if (k === "simplified_pids_mode") applySimplifiedPids(S); refresh(); return; }
+  if (el.tagName === "SELECT") { setRaw(k, +el.value); if (k === "simplified_pids_mode") applySimplifiedPids(S); if (k === "rates_type") { render(); return; } refresh(); return; }
   const s = SPEC[k]; let v = parseFloat(String(el.value).replace(",", "."));
   if (!Number.isFinite(v)) { refresh(); return; }
   v = Math.min(s[1], Math.max(s[0], Math.round(v / s[2]) * s[2]));
@@ -755,7 +837,7 @@ function toggleLpf1(w) {
 const flip = (k, pk, def) => { if (S[k]) { prev[pk] = S[k]; S[k] = 0; } else S[k] = prev[pk] || def; };
 const flip2 = (a, b, pk) => { if (S[a]) { prev[pk] = [S[a], S[b]]; S[a] = 0; S[b] = 0; } else { S[a] = prev[pk][0]; S[b] = prev[pk][1]; } };
 const ACT = {
-  ir: () => flip("iterm_relax", "itermRelax", 1), ag: () => flip("anti_gravity_gain", "ag", 80), rot: () => (S.iterm_rotation = S.iterm_rotation ? 0 : 1),
+  ir: () => flip("iterm_relax", "itermRelax", 1), ag: () => flip("anti_gravity_gain", "ag", bfDefaults(meta.version).anti_gravity_gain || 80), rot: () => (S.iterm_rotation = S.iterm_rotation ? 0 : 1),
   vb: () => flip("vbat_sag_compensation", "vbat", 100), tl: () => flip("thrust_linear", "thr", 100),
   gsl: () => { S.simplified_gyro_filter = S.simplified_gyro_filter ? 0 : 1; recompute("g"); },
   dsl: () => { S.simplified_dterm_filter = S.simplified_dterm_filter ? 0 : 1; recompute("d"); },
@@ -763,12 +845,12 @@ const ACT = {
   gl2: () => { flip("gyro_lpf2_static_hz", "gyroL2", 250); recompute("g"); }, dl2: () => { flip("dterm_lpf2_static_hz", "dtL2", 250); recompute("d"); },
   gn1: () => flip2("gyro_notch1_hz", "gyro_notch1_cutoff", "n1"), gn2: () => flip2("gyro_notch2_hz", "gyro_notch2_cutoff", "n2"), dn2: () => flip2("dterm_notch_hz", "dterm_notch_cutoff", "dtN"),
   rpm: () => flip("rpm_filter_harmonics", "rpm", 1), dn: () => flip("dyn_notch_count", "dn", 3), yl: () => flip("yaw_lowpass_hz", "yaw", 100),
-  wob: () => ["roll", "pitch", "yaw"].forEach((a) => { S[a + "_rc_rate"] = 20; S[a + "_srate"] = 20; S[a + "_expo"] = 0; }),
+  wob: () => { S.rates_type = Math.max(0, (LOOKUPS.rates_type || []).indexOf("ACTUAL")); ["roll", "pitch", "yaw"].forEach((a) => { S[a + "_rc_rate"] = 20; S[a + "_srate"] = 20; S[a + "_expo"] = 0; }); },
   bfr: () => { const d = bfDefaults(meta.version); RATE_PROFILE_KEYS.forEach((k) => (S[k] = d[k])); },
 };
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.act) { meta.step = null; ACT[b.dataset.act](); refresh(); return; }
+  if (b.dataset.act) { meta.step = null; ACT[b.dataset.act](); if (b.dataset.act === "wob" || b.dataset.act === "bfr") render(); else refresh(); return; }
   if (b.dataset.tab) { meta.tab = b.dataset.tab; savePref(); render(); return; }
   if (b.dataset.l) { meta.lang = b.dataset.l; savePref(); render(); return; }
   if (b.dataset.o) { meta.owner = b.dataset.o; syncOwner(); return; }
@@ -787,11 +869,11 @@ $("#bNew").onclick = () => { $("#saveMsg").textContent = ""; meta.versions = [];
 $("#bImport").onclick = () => { $("#iMsg").textContent = ""; open("#dImp"); };
 $("#iGo").onclick = () => {
   const txt = $("#iTxt").value; if (!txt.trim()) { $("#iMsg").textContent = "Paste the diff first."; return; }
-  const v = detectVersion(txt), ok = v === "2025.12" || v === "2026.12";
-  if (ok) meta.version = v;
+  const v = detectVersion(txt), ok = knownVersion(v);
+  if (ok) setVersion(v);
   const r = parseDiff(txt, meta.version);
   S = r.state; B = clone(S); meta.baseLabel = "imported diff";
-  meta.source = { kind: "diff", file: "", detail: `${r.count} values · PID profile ${r.pidProfile + 1}, rate profile ${r.rateProfile + 1}${v ? " · BF " + v : ""}`, at: Date.now(), S: clone(S), warn: v && !ok ? `Betaflight ${v} uses different names and defaults: check the values (shown with ${meta.version} defaults).` : "" };
+  meta.source = { kind: "diff", file: "", detail: `${r.count} values · PID profile ${r.pidProfile + 1}, rate profile ${r.rateProfile + 1}${v ? " · BF " + v : ""}`, at: Date.now(), S: clone(S), warn: v && !ok ? `Betaflight ${v} isn't in the list: values read as Betaflight ${meta.version}, check them.` : "" };
   addLog({ kind: "log", title: "CLI diff imported", text: meta.source.detail + (meta.source.warn ? "\n" + meta.source.warn : "") });
   render(); afterImport(); $("#dImp").classList.remove("open");
 };
@@ -810,15 +892,15 @@ $("#lFile").onchange = async (e) => {
   } catch (err) { $("#lInfo").textContent = "Couldn't read this file."; }
 };
 $("#lGo").onclick = () => {
-  const i = +$("#lPick").value || 0, h = readHeader(logBytes, logOffs[i]), v = headerVersion(h), ok = v === "2025.12" || v === "2026.12";
-  if (ok) meta.version = v;
+  const i = +$("#lPick").value || 0, h = readHeader(logBytes, logOffs[i]), v = headerVersion(h), ok = knownVersion(v);
+  if (ok) setVersion(v);
   const r = stateFromHeader(h, meta.version);
   S = r.state; B = clone(S);
   const craft = h["Craft name"] || "";
   meta.baseLabel = "log" + (craft ? " " + craft : "") + (logOffs.length > 1 ? " #" + (i + 1) : "");
   if (craft && !meta.name) { meta.name = craft; $("#name").value = craft; }
   const ld = (h["Log start datetime"] || "").replace("T", " ").slice(0, 16);
-  meta.source = { kind: "log", file: logName, detail: [logOffs.length > 1 ? `log ${i + 1} of ${logOffs.length}` : "", craft, ld && !ld.startsWith("0000") ? "flown " + ld : "", v ? "BF " + v : "", r.count + " values"].filter(Boolean).join(" · "), at: Date.now(), S: clone(S), warn: v && !ok ? `Betaflight ${v} uses different names and defaults: check the values (shown with ${meta.version} defaults).` : "" };
+  meta.source = { kind: "log", file: logName, detail: [logOffs.length > 1 ? `log ${i + 1} of ${logOffs.length}` : "", craft, ld && !ld.startsWith("0000") ? "flown " + ld : "", v ? "BF " + v : "", r.count + " values"].filter(Boolean).join(" · "), at: Date.now(), S: clone(S), warn: v && !ok ? `Betaflight ${v} isn't in the list: values read as Betaflight ${meta.version}, check them.` : "" };
   addLog({ kind: "log", title: logName || "Blackbox log", text: meta.source.detail + "\nThe tune was read from the log header." + (meta.source.warn ? "\n" + meta.source.warn : "") });
   render(); afterImport(); $("#dImp").classList.remove("open"); $("#lFile").value = ""; $("#lPick").hidden = $("#lGo").hidden = true; $("#lInfo").textContent = "";
 };
@@ -920,7 +1002,7 @@ async function autoSave() {
   catch (e) { saveStatus("Couldn't save: " + e.message); }
   saving = false; if (saveAgain) { saveAgain = false; scheduleSave(); }
 }
-function openSheet(x) { S = Object.assign(sheetDefaults(x.version), x.S); B = Object.assign(bfDefaults(x.version), x.B); meta.version = x.version; meta.name = x.name || (x.drone && x.drone.frame) || ""; meta.tune = x.tune || ""; meta.drone = Object.assign({}, x.drone || {}); { const d = meta.drone, m = String(d.motors || "").trim().match(/^(.*?)\s*(\d{3,5})\s*kv$/i); if (d.motors && !d.msize && !d.kv) { if (m) { d.msize = m[1]; d.kv = m[2]; } else d.msize = d.motors; delete d.motors; } } syncDrone(); meta.owner = x.owner || "client"; syncOwner(); meta.step = null; HIST = x.history || []; finalStep = x.finalStep ?? null; meta.baseLabel = x.baseLabel || "saved baseline"; meta.source = x.source || null; meta.versions = x.versions || []; meta.log = x.log || []; curId = x.id; $("#name").value = meta.name; $("#tune").value = meta.tune; render(); syncView(); lastSig = sheetSig(); saveStatus(""); setEditing(false); $("#dLoad").classList.remove("open"); sheetSnap = null; goDrone(); }
+function openSheet(x) { setVersion(knownVersion(x.version) ? x.version : LATEST); x = Object.assign({}, x, { version: meta.version }); S = Object.assign(sheetDefaults(x.version), x.S); B = Object.assign(bfDefaults(x.version), x.B); meta.version = x.version; meta.name = x.name || (x.drone && x.drone.frame) || ""; meta.tune = x.tune || ""; meta.drone = Object.assign({}, x.drone || {}); { const d = meta.drone, m = String(d.motors || "").trim().match(/^(.*?)\s*(\d{3,5})\s*kv$/i); if (d.motors && !d.msize && !d.kv) { if (m) { d.msize = m[1]; d.kv = m[2]; } else d.msize = d.motors; delete d.motors; } } syncDrone(); meta.owner = x.owner || "client"; syncOwner(); meta.step = null; HIST = x.history || []; finalStep = x.finalStep ?? null; meta.baseLabel = x.baseLabel || "saved baseline"; meta.source = x.source || null; meta.versions = x.versions || []; meta.log = x.log || []; curId = x.id; $("#name").value = meta.name; $("#tune").value = meta.tune; render(); syncView(); lastSig = sheetSig(); saveStatus(""); setEditing(false); $("#dLoad").classList.remove("open"); sheetSnap = null; goDrone(); }
 async function showList(q = "") {
   $("#lMsg").textContent = "Loading…"; $("#lList").innerHTML = ""; $("#lFind").value = q; if (!$("#dLoad").classList.contains("open")) $("#lIo").textContent = ""; open("#dLoad");
   let all = []; try { all = await listSheets(); } catch (e) { $("#lMsg").textContent = "Couldn't read the saved sheets."; return; }
@@ -970,13 +1052,13 @@ function flash(m) { $("#baseInfo").innerHTML += ` · <b>${esc(m)}</b>`; }
 // ---------- CLI ----------
 function cliText() {
   const only = $("#cOnly").checked;
-  const keys = [...MASTER_KEYS, ...PID_PROFILE_KEYS, ...RATE_PROFILE_KEYS];
+  const keys = [...scopeKeys("master"), ...scopeKeys("profile"), ...scopeKeys("rateprofile")];
   if (!only) return toCli(S, meta);
   const ch = keys.filter((k) => String(S[k]) !== String(B[k]));
   const head = `# Drone DB${meta.name ? " — " + meta.name : ""}\n# Betaflight ${meta.version} — only changes vs: ${meta.baseLabel}\n`;
   if (!ch.length) return head + "# no changes";
-  const sec = (title, ks) => { const l = ks.filter((k) => ch.includes(k)); return l.length ? `\n# ${title}\n` + l.map((k) => `set ${k} = ${fmtVal(k, S[k])}`).join("\n") + "\n" : ""; };
-  return head + sec("filters (global)", MASTER_KEYS) + sec("PID profile", PID_PROFILE_KEYS) + sec("rate profile", RATE_PROFILE_KEYS) + "\nsave";
+  const sec = (title, ks) => { const l = ks.filter((k) => ch.includes(k)); return l.length ? `\n# ${title}\n` + l.map((k) => `set ${cliName(k)} = ${fmtVal(k, S[k])}`).join("\n") + "\n" : ""; };
+  return head + sec("filters (global)", scopeKeys("master")) + sec("PID profile", scopeKeys("profile")) + sec("rate profile", scopeKeys("rateprofile")) + "\nsave";
 }
 async function saveText(txt, nm, mime) {
   if (window.imfpv && imfpv.saveFile) { const p = await imfpv.saveFile(txt, nm); return p ? "Saved to " + p : "Cancelled."; }
@@ -991,8 +1073,8 @@ function diffText() {
   const L = [`# Drone DB${meta.name ? " — " + meta.name : ""}`, `# Betaflight ${meta.version} — diff vs Betaflight defaults (PID, rates, filters)`];
   const ds = droneSummary(); if (ds) L.push("# " + ds);
   L.push(`# ${new Date().toLocaleString("en-GB")}`);
-  const sec = (title, ks) => { const l = ch(ks); if (l.length) L.push("", "# " + title, ...l.map((k) => `set ${k} = ${fmtVal(k, S[k])}`)); };
-  sec("master", MASTER_KEYS); sec("profile (active)", PID_PROFILE_KEYS); sec("rateprofile (active)", RATE_PROFILE_KEYS);
+  const sec = (title, ks) => { const l = ch(ks); if (l.length) L.push("", "# " + title, ...l.map((k) => `set ${cliName(k)} = ${fmtVal(k, S[k])}`)); };
+  sec("master", scopeKeys("master")); sec("profile (active)", scopeKeys("profile")); sec("rateprofile (active)", scopeKeys("rateprofile"));
   if (L.length <= 5) L.push("", "# same as Betaflight defaults");
   L.push("", "save", "");
   return L.join("\n");
@@ -1006,6 +1088,7 @@ $("#bDone").onclick = () => {
 };
 $("#aTune").onclick = $("#cOpen").onclick = () => goSheet();
 $("#bBack").onclick = () => goDrone();
+$("#sVer").onclick = () => setEditing(true);
 $("#aLog").onclick = () => $("#bImport").click();
 $("#cShot").onclick = () => shot(["pid", "rates", "filter"], true, "sheet");
 $("#cDiff").onclick = async () => { try { $("#cMsg").textContent = await saveText(diffText(), fileName("diff")); } catch (e) { $("#cMsg").textContent = "Export cancelled or not allowed."; } setTimeout(() => ($("#cMsg").textContent = ""), 5000); };
@@ -1028,7 +1111,7 @@ $("#nWhat").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#nAdd
 $("#lbList").onclick = (e) => {
   const d = e.target.closest("[data-ldel]"), v = e.target.closest("[data-lver]");
   if (d) { if (d.dataset.sure) { meta.log = (meta.log || []).filter((x) => x.id !== d.dataset.ldel); renderLog(); scheduleSave(); } else { d.dataset.sure = "1"; d.textContent = "Sure?"; } return; }
-  if (v) { const x = (meta.versions || []).find((z) => z.name === v.dataset.lver); if (x) { meta.version = x.version; S = Object.assign(sheetDefaults(x.version), clone(x.S)); B = clone(S); meta.tune = x.name; $("#tune").value = x.name; render(); addLog({ kind: "tune", title: `Back to "${x.name}"`, text: "Loaded a saved tune version.", ver: x.name }); syncView(); } }
+  if (v) { const x = (meta.versions || []).find((z) => z.name === v.dataset.lver); if (x) { setVersion(knownVersion(x.version) ? x.version : meta.version); S = Object.assign(sheetDefaults(meta.version), clone(x.S)); B = clone(S); meta.tune = x.name; $("#tune").value = x.name; render(); addLog({ kind: "tune", title: `Back to "${x.name}"`, text: "Loaded a saved tune version.", ver: x.name }); syncView(); } }
 };
 document.querySelectorAll("[data-lshow]").forEach((c) => (c.onchange = renderLog));
 $("#crumb").onclick = (e) => { const b = e.target.closest("[data-go]"); if (!b) return; if (b.dataset.go === "home") goHome(); else goDrone(); };
@@ -1052,7 +1135,7 @@ $("#vAdd").onclick = () => {
 $("#vNew").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#vAdd").click(); });
 $("#vList").onclick = (e) => {
   const l = e.target.closest("[data-vload]"), d = e.target.closest("[data-vdel]"), L = meta.versions || [];
-  if (l) { const v = L[+l.dataset.vload]; meta.version = v.version; S = Object.assign(sheetDefaults(v.version), clone(v.S)); B = clone(S); meta.tune = v.name; $("#tune").value = v.name; meta.step = null; render(); if (sheetSnap) sheetSnap = clone(S); addLog({ kind: "tune", title: `Back to "${v.name}"`, text: "Loaded a saved tune version.", ver: v.name }); syncView(); $("#vMsg").textContent = `Loaded "${v.name}".`; renderVers(); scheduleSave(); return; }
+  if (l) { const v = L[+l.dataset.vload]; setVersion(knownVersion(v.version) ? v.version : meta.version); S = Object.assign(sheetDefaults(meta.version), clone(v.S)); B = clone(S); meta.tune = v.name; $("#tune").value = v.name; meta.step = null; render(); if (sheetSnap) sheetSnap = clone(S); addLog({ kind: "tune", title: `Back to "${v.name}"`, text: "Loaded a saved tune version.", ver: v.name }); syncView(); $("#vMsg").textContent = `Loaded "${v.name}".`; renderVers(); scheduleSave(); return; }
   if (d) {
     if (d.dataset.sure) { const v = L.splice(+d.dataset.vdel, 1)[0]; if (v && v.name === meta.tune) { meta.tune = ""; $("#tune").value = ""; } renderVers(); syncView(); scheduleSave(); }
     else { d.dataset.sure = "1"; d.textContent = "Sure?"; }
@@ -1147,7 +1230,9 @@ $("#goHome").onclick = () => goHome();
 $("#goHome").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHome(); } };
 renderHome();
 
+$("#ver").innerHTML = versionList().map((v) => `<option value="${v.id}">Betaflight ${esc(v.label)}</option>`).join("");
 render(); syncDrone(); applyMode();
+setTimeout(updateVersions, 1500);
 }
 </script>
 </body>

@@ -1,9 +1,9 @@
-// Drone DB — core model (Betaflight 2025.12 / 2026.12, API 1.47+)
+// Drone DB — core model (Betaflight 4.0 to 2026.12; per-version data in versions/*.json)
 // Values are stored in firmware/CLI units; the UI converts for display.
 
 const F = Math.fround;
 
-const LOOKUPS = {
+const BASE_LOOKUPS = {
   simplified_pids_mode: ["OFF", "RP", "RPY"],
   iterm_relax: ["OFF", "RP", "RPY", "RP_INC", "RPY_INC"],
   iterm_relax_type: ["GYRO", "SETPOINT"],
@@ -19,6 +19,7 @@ const LOOKUPS = {
   rates_type: ["BETAFLIGHT", "RACEFLIGHT", "KISS", "ACTUAL", "QUICK"],
   throttle_limit_type: ["OFF", "SCALE", "CLIP"],
 };
+const LOOKUPS = Object.assign({}, BASE_LOOKUPS);
 
 // Which CLI context each key lives in
 const PID_PROFILE_KEYS = [
@@ -50,6 +51,46 @@ const RATE_PROFILE_KEYS = [
   "rates_type", "roll_rc_rate", "pitch_rc_rate", "yaw_rc_rate", "roll_srate", "pitch_srate", "yaw_srate",
   "roll_expo", "pitch_expo", "yaw_expo", "thr_mid", "thr_expo", "throttle_limit_type", "throttle_limit_percent",
 ];
+
+// ---------- Betaflight versions ----------
+// Each version: { id, label, alias: {canonicalKey: cliName}, extras: [[cliName, tab]], settings: {cliName: {v, min, max, values, scope}} }
+// Canonical keys are the 2026.12 names. "d_max_<axis>" is the 4th D column: D Max (2025.12+) or D Min (4.0–4.5).
+const VERSIONS = {};
+const VER_ORDER = ["2026.12", "2026.6", "2025.12", "4.5", "4.4", "4.3", "4.2", "4.1", "4.0"];
+const LATEST = "2026.12";
+let CUR = LATEST;
+function registerVersion(d) {
+  const rev = {}; for (const k in d.alias) rev[d.alias[k]] = k;
+  const lk = {};
+  for (const k in d.alias) { const s = d.settings[d.alias[k]]; if (s && s.values) lk[k] = s.values; }
+  for (const [c] of d.extras || []) { const s = d.settings[c]; if (s && s.values) lk[c] = s.values; }
+  const n = VER_ORDER.indexOf(d.id);
+  d.rev = rev; d.lookups = lk;
+  d.simp = d.alias.simplified_pids_mode ? (d.alias.d_max_roll === "d_min_roll" ? "dmin" : "dmax") : null;
+  d.dsem = d.alias.d_max_roll === "d_min_roll" || !d.alias.d_max_roll ? "dmin" : "dmax";
+  d.rank = n < 0 ? 0 : VER_ORDER.length - n;
+  VERSIONS[d.id] = d;
+}
+const vdata = (v) => VERSIONS[v] || VERSIONS[LATEST] || null;
+const knownVersion = (v) => !!VERSIONS[v];
+function useVersion(v) {
+  CUR = VERSIONS[v] ? v : (VERSIONS[LATEST] ? LATEST : v);
+  for (const k of Object.keys(LOOKUPS)) delete LOOKUPS[k];
+  Object.assign(LOOKUPS, BASE_LOOKUPS, (vdata(CUR) || {}).lookups || {});
+  return CUR;
+}
+const has = (k, v = CUR) => { const d = vdata(v); if (!d) return true; return k in d.alias || (d.extras || []).some((e) => e[0] === k); };
+const cliName = (k, v = CUR) => { const d = vdata(v); return d && d.alias[k] ? d.alias[k] : k; };
+const extrasOf = (v = CUR, tab) => ((vdata(v) || {}).extras || []).filter((e) => !tab || e[1] === tab).map((e) => e[0]);
+const settingOf = (k, v = CUR) => { const d = vdata(v); return d ? d.settings[cliName(k, v)] : null; };
+function versionList() { return VER_ORDER.filter((v) => VERSIONS[v]).map((v) => ({ id: v, label: VERSIONS[v].label })); }
+function parseDefault(s) {
+  if (!s) return undefined;
+  const raw = String(s.v);
+  if (s.values) { const i = s.values.indexOf(raw.toUpperCase()); return i >= 0 ? i : 0; }
+  if (s.array || raw.includes(",")) return raw.split(",").map((x) => parseInt(x, 10) || 0);
+  const n = parseFloat(raw); return Number.isFinite(n) ? Math.round(n) : undefined;
+}
 
 // Firmware defaults (identical between 2025.12 and 2026.12 except where noted)
 function bfDefaults(version) {
@@ -83,12 +124,20 @@ function bfDefaults(version) {
     roll_expo: 0, pitch_expo: 0, yaw_expo: 0, thr_mid: 50, thr_expo: 0, throttle_limit_type: 0,
     throttle_limit_percent: 100,
   };
+  const vd = VERSIONS[version];
+  if (vd) {
+    for (const k in vd.alias) { const v = parseDefault(vd.settings[vd.alias[k]]); if (v !== undefined) d[k] = k === "rpm_filter_weights" ? v.concat([0, 0, 0]).slice(0, 3) : v; }
+    for (const [c] of vd.extras || []) { const v = parseDefault(vd.settings[c]); if (v !== undefined) d[c] = v; }
+  }
   return d;
 }
 
 // A new sheet: firmware defaults + wobble-test rates (Actual 200 / 200 / 0 on all axes)
 function sheetDefaults(version) {
   const d = bfDefaults(version);
+  const rt = (VERSIONS[version] && VERSIONS[version].lookups.rates_type) || BASE_LOOKUPS.rates_type;
+  if (rt.indexOf("ACTUAL") < 0) return d;
+  d.rates_type = rt.indexOf("ACTUAL");
   for (const a of ["roll", "pitch", "yaw"]) {
     d[a + "_rc_rate"] = 20; d[a + "_srate"] = 20; d[a + "_expo"] = 0;
   }
@@ -96,54 +145,83 @@ function sheetDefaults(version) {
 }
 
 // --- Simplified tuning, mirrored from src/main/config/simplified_tuning.c (float32 math, int truncation) ---
-const PID_DEF = { roll: [45, 80, 30, 120], pitch: [47, 84, 34, 125], yaw: [45, 80, 0, 120] };
-const DMAX_DEF = { roll: 40, pitch: 46, yaw: 0 };
 const clampTrunc = (v, lo, hi) => { const t = Math.trunc(v); return t < lo ? lo : t > hi ? hi : t; };
-
-function applySimplifiedPids(s) {
+function applySimplifiedPids(s, version = CUR) {
+  const vd = VERSIONS[version];
+  if (vd && !vd.simp) return;
   const mode = s.simplified_pids_mode;
   if (!mode) return;
-  const mm = F(s.simplified_master_multiplier / 100);
-  const pi = F(s.simplified_pi_gain / 100);
-  const dg = F(s.simplified_d_gain / 100);
-  const ff = F(s.simplified_feedforward_gain / 100);
-  const ig = F(s.simplified_i_gain / 100);
+  const D0 = bfDefaults(version);
+  // firmware is built with -ffast-math: x / 100.0f becomes x * 0.01f and the per-axis-invariant gains are multiplied first
+  const pc = (v) => F(v * F(0.01));
+  const mm = pc(s.simplified_master_multiplier), pi = pc(s.simplified_pi_gain), dg = pc(s.simplified_d_gain);
+  const ff = pc(s.simplified_feedforward_gain), ig = pc(s.simplified_i_gain), dm = pc(s.simplified_d_max_gain);
+  const dminForm = vd && vd.simp === "dmin";
   const axes = ["roll", "pitch", "yaw"];
   for (let i = 0; i <= mode; i++) {
     const ax = axes[i];
-    const pitchD = i === 1 ? F(s.simplified_pitch_d_gain / 100) : 1;
-    const pitchPI = i === 1 ? F(s.simplified_pitch_pi_gain / 100) : 1;
-    const [P, I, D, FF] = PID_DEF[ax];
-    s["p_" + ax] = clampTrunc(F(F(F(P * mm) * pi) * pitchPI), 0, 250);
-    s["i_" + ax] = clampTrunc(F(F(F(F(I * mm) * pi) * ig) * pitchPI), 0, 250);
-    s["d_" + ax] = clampTrunc(F(F(F(D * mm) * dg) * pitchD), 0, 250);
-    s["f_" + ax] = clampTrunc(F(F(F(FF * mm) * pitchPI) * ff), 0, 1000);
-    const dmd = DMAX_DEF[ax];
-    let dMaxGain = 1;
-    if (dmd > 0) {
-      const g = F(s.simplified_d_max_gain / 100);
-      dMaxGain = F(g + F(F(F(1 - g) * D) / dmd));
+    const pd = i === 1 ? pc(s.simplified_pitch_d_gain) : 1;
+    const ppi = i === 1 ? pc(s.simplified_pitch_pi_gain) : 1;
+    const P = D0["p_" + ax], I = D0["i_" + ax], D = D0["d_" + ax], FF = D0["f_" + ax], d4 = D0["d_max_" + ax];
+    s["p_" + ax] = clampTrunc(F(P * F(mm * F(pi * ppi))), 0, 250);
+    s["i_" + ax] = clampTrunc(F(I * F(mm * F(pi * F(ig * ppi)))), 0, 250);
+    s["f_" + ax] = clampTrunc(F(FF * F(mm * F(ppi * ff))), 0, 1000);
+    if (dminForm) {
+      // 4.3–4.5: D (max) from the D Min default and the "dmin ratio" slider; D Min = scaled default
+      const R = d4 > 0 ? F(1 + F(F(F(D - d4) / d4) * dm)) : 1;
+      s["d_" + ax] = clampTrunc(F(d4 * F(mm * F(dg * F(pd * R)))), 0, 250);
+      s["d_max_" + ax] = clampTrunc(F(d4 * F(mm * F(dg * pd))), 0, 250);
+    } else {
+      s["d_" + ax] = clampTrunc(F(D * F(mm * F(dg * pd))), 0, 250);
+      const G = d4 > 0 ? F(dm + F(F(F(1 - dm) * D) / d4)) : 1;
+      s["d_max_" + ax] = clampTrunc(F(d4 * F(mm * F(dg * F(pd * G)))), 0, 250);
     }
-    s["d_max_" + ax] = clampTrunc(F(F(F(F(dmd * mm) * dg) * pitchD) * dMaxGain), 0, 250);
   }
 }
 
 // integer math as in firmware: DEFAULT * multiplier / 100
-function applySimplifiedDterm(s) {
+function applySimplifiedDterm(s, version = CUR) {
+  const vd = VERSIONS[version]; if (vd && !vd.alias.simplified_dterm_filter) return;
   if (!s.simplified_dterm_filter) return;
-  const m = s.simplified_dterm_filter_multiplier;
+  const m = s.simplified_dterm_filter_multiplier, D0 = bfDefaults(version);
   const c = (v, hi) => Math.min(Math.max(Math.floor(v * m / 100), 0), hi);
-  if (s.dterm_lpf1_dyn_min_hz) { s.dterm_lpf1_dyn_min_hz = c(75, 1000); s.dterm_lpf1_dyn_max_hz = c(150, 1000); }
-  if (s.dterm_lpf1_static_hz) s.dterm_lpf1_static_hz = c(75, 1000);
-  if (s.dterm_lpf2_static_hz) s.dterm_lpf2_static_hz = c(150, 1000);
+  if (s.dterm_lpf1_dyn_min_hz) { s.dterm_lpf1_dyn_min_hz = c(D0.dterm_lpf1_dyn_min_hz, 1000); s.dterm_lpf1_dyn_max_hz = c(D0.dterm_lpf1_dyn_max_hz, 1000); }
+  if (s.dterm_lpf1_static_hz) s.dterm_lpf1_static_hz = c(D0.dterm_lpf1_dyn_min_hz, 1000);
+  if (s.dterm_lpf2_static_hz) s.dterm_lpf2_static_hz = c(D0.dterm_lpf2_static_hz, 1000);
 }
-function applySimplifiedGyro(s) {
+function applySimplifiedGyro(s, version = CUR) {
+  const vd = VERSIONS[version]; if (vd && !vd.alias.simplified_gyro_filter) return;
   if (!s.simplified_gyro_filter) return;
-  const m = s.simplified_gyro_filter_multiplier;
+  const m = s.simplified_gyro_filter_multiplier, D0 = bfDefaults(version);
   const c = (v, hi) => Math.min(Math.max(Math.floor(v * m / 100), 0), hi);
-  if (s.gyro_lpf1_dyn_min_hz) { s.gyro_lpf1_dyn_min_hz = c(250, 1000); s.gyro_lpf1_dyn_max_hz = c(500, 1000); }
-  if (s.gyro_lpf1_static_hz) s.gyro_lpf1_static_hz = c(250, 1000);
-  if (s.gyro_lpf2_static_hz) s.gyro_lpf2_static_hz = c(500, 1000);
+  if (s.gyro_lpf1_dyn_min_hz) { s.gyro_lpf1_dyn_min_hz = c(D0.gyro_lpf1_dyn_min_hz, 1000); s.gyro_lpf1_dyn_max_hz = c(D0.gyro_lpf1_dyn_max_hz, 1000); }
+  if (s.gyro_lpf1_static_hz) s.gyro_lpf1_static_hz = c(D0.gyro_lpf1_dyn_min_hz, 1000);
+  if (s.gyro_lpf2_static_hz) s.gyro_lpf2_static_hz = c(D0.gyro_lpf2_static_hz, 1000);
+}
+
+// Move a state from one firmware version to another: same settings keep their value (lookups by name),
+// the D / D Min / D Max columns follow their meaning, settings the target lacks get its defaults.
+function convertState(s, from, to) {
+  if (from === to) return Object.assign({}, s);
+  const out = bfDefaults(to), A = VERSIONS[from], Bv = VERSIONS[to];
+  const lkA = (A && A.lookups) || BASE_LOOKUPS, lkB = (Bv && Bv.lookups) || BASE_LOOKUPS;
+  for (const k of Object.keys(s)) {
+    if (!(k in out) || (Bv && !has(k, to)) || (A && !has(k, from))) continue;
+    if (lkA[k] && lkB[k]) { const name = lkA[k][s[k]]; const j = lkB[k].indexOf(name); if (j >= 0) out[k] = j; continue; }
+    let val = Array.isArray(s[k]) ? s[k].slice() : s[k];
+    const sa = A && A.settings[cliName(k, from)], sb = Bv && Bv.settings[cliName(k, to)];
+    if (k === "anti_gravity_gain" && sa && sb && sa.max !== undefined && sb.max !== undefined) {
+      if (sa.max <= 1000 && sb.max > 1000) val = val * 100; else if (sa.max > 1000 && sb.max <= 1000) val = Math.round(val / 100);
+    }
+    if (sb && sb.min !== undefined && typeof val === "number" && (val < sb.min || val > sb.max)) continue; // out of range there: keep its default
+    out[k] = val;
+  }
+  const semA = A ? A.dsem : "dmax", semB = Bv ? Bv.dsem : "dmax";
+  if (semA !== semB) for (const ax of ["roll", "pitch", "yaw"]) {
+    const d = s["d_" + ax], d4 = s["d_max_" + ax];
+    if (d4 > 0) { out["d_" + ax] = d4; out["d_max_" + ax] = d; } // swap: the low value moves to D (2025.12+) or to D Min (≤4.5)
+  }
+  return out;
 }
 
 // --- CLI export ---
@@ -152,19 +230,25 @@ function fmtVal(k, v) {
   if (LOOKUPS[k]) return LOOKUPS[k][v];
   return String(v);
 }
+const scopeKeys = (scope, v = CUR) => {
+  const base = scope === "master" ? MASTER_KEYS : scope === "profile" ? PID_PROFILE_KEYS : RATE_PROFILE_KEYS;
+  const d = vdata(v); if (!d) return base.slice();
+  const ks = Object.keys(d.alias).concat(extrasOf(v)).filter((k) => { const st = d.settings[cliName(k, v)]; const sc = st && st.scope ? st.scope : (MASTER_KEYS.includes(k) ? "master" : PID_PROFILE_KEYS.includes(k) ? "profile" : RATE_PROFILE_KEYS.includes(k) ? "rateprofile" : "master"); return sc === scope; });
+  return ks;
+};
 function toCli(s, meta) {
   const out = [];
   out.push("# Drone DB" + (meta && meta.name ? " — " + meta.name : ""));
-  out.push("# Betaflight " + (meta && meta.version || "2026.12") + " — applies to the ACTIVE PID profile and rate profile");
+  out.push("# Betaflight " + (meta && meta.version || LATEST) + " — applies to the ACTIVE PID profile and rate profile");
   out.push("");
   out.push("# filters (global)");
-  for (const k of MASTER_KEYS) out.push(`set ${k} = ${fmtVal(k, s[k])}`);
+  for (const k of scopeKeys("master")) out.push(`set ${cliName(k)} = ${fmtVal(k, s[k])}`);
   out.push("");
   out.push("# PID profile");
-  for (const k of PID_PROFILE_KEYS) out.push(`set ${k} = ${fmtVal(k, s[k])}`);
+  for (const k of scopeKeys("profile")) out.push(`set ${cliName(k)} = ${fmtVal(k, s[k])}`);
   out.push("");
   out.push("# rate profile");
-  for (const k of RATE_PROFILE_KEYS) out.push(`set ${k} = ${fmtVal(k, s[k])}`);
+  for (const k of scopeKeys("rateprofile")) out.push(`set ${cliName(k)} = ${fmtVal(k, s[k])}`);
   out.push("");
   out.push("save");
   return out.join("\n");
@@ -182,12 +266,15 @@ function parseValue(k, raw, ref) {
   return Number.isFinite(n) ? n : ref;
 }
 function detectVersion(text) {
-  const m = text.match(/Betaflight\s*\/\s*\S+\s*\([^)]*\)\s*(\d+)\.(\d+)/i) || text.match(/\b(20\d\d)\.(6|12)\.\d+/);
+  const m = text.match(/Betaflight\s*\/\s*\S+\s*\([^)]*\)\s*(\d+)\.(\d+)/i) || text.match(/\b(20\d\d)\.(\d+)\.\d+/) || text.match(/Betaflight[^\n]*?\b(4)\.(\d)\.\d+/i);
   if (!m) return null;
   return `${m[1]}.${m[2]}`;
 }
 function parseDiff(text, version) {
-  const known = new Set([...PID_PROFILE_KEYS, ...MASTER_KEYS, ...RATE_PROFILE_KEYS]);
+  const vd = VERSIONS[version];
+  const known = new Set(vd ? Object.keys(vd.alias).concat(extrasOf(version)) : [...PID_PROFILE_KEYS, ...MASTER_KEYS, ...RATE_PROFILE_KEYS]);
+  const canon = (c) => (vd && vd.rev[c]) || c;
+  const scopeOf = (k) => { const st = vd && vd.settings[cliName(k, version)]; if (st && st.scope) return st.scope; return PID_PROFILE_KEYS.includes(k) ? "profile" : RATE_PROFILE_KEYS.includes(k) ? "rateprofile" : "master"; };
   const master = {}, pidProfiles = {}, rateProfiles = {};
   let ctx = "master", pidIdx = 0, rateIdx = 0, activePid = null, activeRate = null, restoring = false;
   const lines = text.split(/\r?\n/);
@@ -210,10 +297,11 @@ function parseDiff(text, version) {
     if ((m = line.match(/^#\s*profile\s+(\d+)/i))) { pidIdx = +m[1]; ctx = "pid"; continue; }
     if ((m = line.match(/^#\s*rateprofile\s+(\d+)/i))) { rateIdx = +m[1]; ctx = "rate"; continue; }
     if ((m = line.match(/^set\s+([a-z0-9_]+)\s*=\s*(.*)$/i))) {
-      const k = m[1].toLowerCase();
+      const k = canon(m[1].toLowerCase());
       if (!known.has(k)) continue;
-      if (PID_PROFILE_KEYS.includes(k)) (pidProfiles[pidIdx] = pidProfiles[pidIdx] || {})[k] = m[2];
-      else if (RATE_PROFILE_KEYS.includes(k)) (rateProfiles[rateIdx] = rateProfiles[rateIdx] || {})[k] = m[2];
+      const sc = scopeOf(k);
+      if (sc === "profile") (pidProfiles[pidIdx] = pidProfiles[pidIdx] || {})[k] = m[2];
+      else if (sc === "rateprofile") (rateProfiles[rateIdx] = rateProfiles[rateIdx] || {})[k] = m[2];
       else master[k] = m[2];
     }
   }
@@ -260,16 +348,27 @@ function headerVersion(h) {
   const m = (h["Firmware revision"] || "").match(/Betaflight\s+(\d+)\.(\d+)/i);
   return m ? `${m[1]}.${m[2]}` : null;
 }
+// header names used by 4.0–4.2 (and 4.3–4.5 for D Min) that differ from the CLI names
+const BBL_OLD = {
+  d_min: ["d_max_roll", "d_max_pitch", "d_max_yaw"], feedforward_weight: ["f_roll", "f_pitch", "f_yaw"],
+  gyro_lowpass_dyn_hz: ["gyro_lpf1_dyn_min_hz", "gyro_lpf1_dyn_max_hz"], dterm_lowpass_dyn_hz: ["dterm_lpf1_dyn_min_hz", "dterm_lpf1_dyn_max_hz"],
+  dterm_filter_type: ["dterm_lpf1_type"], dterm_filter2_type: ["dterm_lpf2_type"], d_min_gain: ["d_max_gain"], d_min_advance: ["d_max_advance"],
+};
 function stateFromHeader(h, version) {
-  const known = new Set([...PID_PROFILE_KEYS, ...MASTER_KEYS, ...RATE_PROFILE_KEYS]);
+  const vd = VERSIONS[version];
+  const known = new Set(vd ? Object.keys(vd.alias).concat(extrasOf(version)) : [...PID_PROFILE_KEYS, ...MASTER_KEYS, ...RATE_PROFILE_KEYS]);
   const s = bfDefaults(version); let n = 0;
-  for (const [k, raw] of Object.entries(h)) {
+  const lvl = vd && !vd.alias.horizon_limit_sticks ? ["angle_p_gain", "horizon_level_strength", "horizon_transition"] : BBL_MAP.levelPID;
+  for (const [k0, raw] of Object.entries(h)) {
     const nums = raw.split(",").map((x) => parseInt(x, 10));
-    if (BBL_MAP[k]) { BBL_MAP[k].forEach((key, i) => { if (Number.isFinite(nums[i])) { s[key] = nums[i]; n++; } }); }
+    const k = vd && vd.rev[k0] && !BBL_MAP[k0] ? vd.rev[k0] : k0;
+    const comp = k0 === "levelPID" ? lvl : BBL_MAP[k0] || BBL_OLD[k0];
+    if (comp) { comp.forEach((key, i) => { if (Number.isFinite(nums[i]) && known.has(key)) { s[key] = nums[i]; n++; } }); }
     else if (k === "rpm_filter_weights") { s.rpm_filter_weights = nums.concat([0, 0, 0]).slice(0, 3).map((x) => x || 0); n++; }
+    else if (k0 === "rpm_notch_lpf" || k0 === "dterm_rpm_notch_harmonics" || k0 === "dterm_rpm_notch_q" || k0 === "dterm_rpm_notch_min") { if (known.has(k0) && Number.isFinite(nums[0])) { s[k0] = nums[0]; n++; } }
     else if (known.has(k) && Number.isFinite(nums[0])) { s[k] = nums[0]; n++; }
   }
   return { state: s, count: n };
 }
 
-if (typeof module !== "undefined") module.exports = { bfDefaults, sheetDefaults, applySimplifiedPids, applySimplifiedDterm, applySimplifiedGyro, toCli, parseDiff, detectVersion, LOOKUPS, findLogs, readHeader, headerVersion, stateFromHeader, PID_PROFILE_KEYS, MASTER_KEYS, RATE_PROFILE_KEYS };
+if (typeof module !== "undefined") module.exports = { VERSIONS, VER_ORDER, LATEST, registerVersion, useVersion, has, cliName, extrasOf, settingOf, versionList, convertState, scopeKeys, bfDefaults, sheetDefaults, applySimplifiedPids, applySimplifiedDterm, applySimplifiedGyro, toCli, parseDiff, detectVersion, LOOKUPS, findLogs, readHeader, headerVersion, stateFromHeader, PID_PROFILE_KEYS, MASTER_KEYS, RATE_PROFILE_KEYS };
