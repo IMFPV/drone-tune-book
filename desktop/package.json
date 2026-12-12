@@ -1,8 +1,8 @@
 {
-  "name": "imfpv-tuning-sheet",
-  "productName": "Drone Tune Book",
-  "version": "1.3.0",
-  "description": "Betaflight PID, rates and filter sheet for remote FPV tuning",
+  "name": "drone-db",
+  "productName": "Drone DB",
+  "version": "2.0.0",
+  "description": "Drone DB: your FPV drones, Betaflight tunes, logs and backups in one place",
   "main": "main.js",
   "author": "IMFPV",
   "license": "GPL-3.0-or-later",

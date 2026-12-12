@@ -9,7 +9,7 @@ if (process.platform === "linux") app.commandLine.appendSwitch("no-sandbox");
 function createWindow() {
   const win = new BrowserWindow({
     width: 1320, height: 900, minWidth: 420, minHeight: 500,
-    title: "Drone Tune Book", backgroundColor: "#141414",
+    title: "Drone DB", backgroundColor: "#141414",
     icon: path.join(__dirname, "icon.png"),
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
@@ -22,7 +22,7 @@ ipcMain.handle("copyImage", (_e, dataUrl) => { clipboard.writeImage(nativeImage.
 ipcMain.handle("copyText", (_e, text) => { clipboard.writeText(String(text)); return true; });
 ipcMain.handle("savePng", async (e, dataUrl, name) => {
   const win = BrowserWindow.fromWebContents(e.sender);
-  const safe = String(name || "IMFPV.png").replace(/[\\/:*?"<>|]/g, "_");
+  const safe = String(name || "Drone-DB.png").replace(/[\\/:*?"<>|]/g, "_");
   const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath("pictures"), safe), filters: [{ name: "PNG image", extensions: ["png"] }] });
   if (r.canceled || !r.filePath) return false;
   fs.writeFileSync(r.filePath, Buffer.from(String(dataUrl).split(",")[1], "base64"));
@@ -31,7 +31,7 @@ ipcMain.handle("savePng", async (e, dataUrl, name) => {
 
 ipcMain.handle("saveFile", async (e, text, name) => {
   const win = BrowserWindow.fromWebContents(e.sender);
-  const safe = String(name || "Drone-Tune-Book-database.json").replace(/[\\/:*?"<>|]/g, "_");
+  const safe = String(name || "Drone-DB-database.json").replace(/[\\/:*?"<>|]/g, "_");
   const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath("documents"), safe), filters: /\.txt$/i.test(safe) ? [{ name: "Text", extensions: ["txt"] }] : [{ name: "JSON", extensions: ["json"] }] });
   if (r.canceled || !r.filePath) return false;
   fs.writeFileSync(r.filePath, String(text), "utf8");
@@ -40,7 +40,7 @@ ipcMain.handle("saveFile", async (e, text, name) => {
 
 // keep the data folder of earlier versions ("IMFPV Tuning Sheet") so saved sheets carry over
 app.setPath("userData", path.join(app.getPath("appData"), "IMFPV Tuning Sheet"));
-app.setName("Drone Tune Book");
+app.setName("Drone DB");
 app.whenReady().then(() => {
   Menu.setApplicationMenu(Menu.buildFromTemplate(isMac
     ? [{ role: "appMenu" }, { role: "editMenu" }, { role: "viewMenu" }, { role: "windowMenu" }]

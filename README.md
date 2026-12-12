@@ -8,9 +8,9 @@ Made by **IMFPV**.
 
 Get the app for Mac, Windows or Linux from the **[Releases](../../releases)** page.
 
-- **Mac**: unzip, move *Drone Tune Book* to Applications. The app is not signed: the first time, right-click it and choose *Open*, or run `xattr -cr "/Applications/Drone Tune Book.app"` in Terminal.
-- **Windows**: unzip and run `Drone Tune Book.exe`. SmartScreen may warn about an unknown publisher: *More info → Run anyway*.
-- **Linux**: extract and run `./"Drone Tune Book"`.
+- **Mac**: unzip, move *Drone DB* to Applications. The app is not signed: the first time, right-click it and choose *Open*, or run `xattr -cr "/Applications/Drone DB.app"` in Terminal.
+- **Windows**: unzip and run `Drone DB.exe`. SmartScreen may warn about an unknown publisher: *More info → Run anyway*.
+- **Linux**: extract and run `./"Drone DB"`.
 
 ## What it does
 
@@ -18,7 +18,13 @@ Get the app for Mac, Windows or Linux from the **[Releases](../../releases)** pa
 - A hangar of your drones with a logbook for each one: tune changes, imported logs, part swaps, notes and repairs.
 - One-click screenshot of the current tab or of all tabs.
 - Import the setup from a blackbox log header or a CLI `diff`: changed values show the old value and the old slider position.
-- Drone details (frame, electronics, receiver, motor size and KV, weight, props, battery, video, notes, photo) saved on your computer.
+- Drone details with brand menus (motors, props, FC/ESC, frame, receiver, battery, video): pick a known brand or type your own.
+- **FC backups**: keep the `diff all` in the logbook, download it, load its tune, and compare two backups line by line (ports, modes, OSD included).
+- **Upgrade Betaflight**: see what is renamed, gone, new or reset when moving a tune or a backup to another version, and get the CLI made for the new one.
+- **Compare** any two tunes, tune versions, backups or drones side by side.
+- **QR label** for the drone or its case: scan it to get the tune ready for the CLI, or the drone details.
+- **Pro mode**: one hangar per client, their full work history and a work report to send.
+- Photos on logbook entries; blackbox log headers are kept, so a log's tune can be loaded again later.
 - Export a Betaflight-style CLI diff (`.txt`) or copy the CLI commands.
 
 ## Build from source
@@ -36,7 +42,7 @@ Desktop app (Electron):
 cd desktop
 npm install
 python3 mkapp.py        # copies web/index.html into desktop/app with local fonts
-npx electron-packager . "Drone Tune Book" --platform=darwin --arch=arm64 --icon=icon --out=out
+npx electron-packager . "Drone DB" --platform=darwin --arch=arm64 --icon=icon --out=out
 # other targets: --platform=darwin --arch=x64 | --platform=win32 --arch=x64 | --platform=linux --arch=x64
 ```
 
@@ -52,15 +58,16 @@ tools/betaflight-versions/add-version.sh 2027.6.1
 
 ## License
 
-Drone Tune Book is free software under the **GNU General Public License v3.0 or later**: see [LICENSE](LICENSE).
+Drone DB is free software under the **GNU General Public License v3.0 or later**: see [LICENSE](LICENSE).
 
 Credits:
 
 - **Betaflight** firmware: the simplified tuning slider formulas, default values and ranges are derived from its source code (GPL-3.0-or-later).
 - **Betaflight Configurator**: field labels and translations come from its language files (GPL-3.0).
 - **Inter** font by the Inter Project Authors, SIL Open Font License 1.1 (`desktop/app/fonts/OFL-Inter.txt`).
+- **QR Code Generator** by Kazuhiko Arase (MIT). “QR Code” is a registered trademark of DENSO WAVE INCORPORATED.
 - Desktop app built with **Electron** (MIT).
 
-Drone Tune Book is an independent tool. It is not affiliated with, endorsed by or supported by the Betaflight project; the Betaflight name is only used to say which firmware versions it works with. The IMFPV name and logo belong to IMFPV and are not covered by the GPL.
+Drone DB is an independent tool. It is not affiliated with, endorsed by or supported by the Betaflight project; the Betaflight name is only used to say which firmware versions it works with. The IMFPV name and logo belong to IMFPV and are not covered by the GPL.
 
 Always check the values on your own drone before flying. Use at your own risk.
