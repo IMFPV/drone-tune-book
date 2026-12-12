@@ -248,7 +248,7 @@ function qrPayload(what) {
     return [`# ${meta.name || "drone"} · BF ${meta.version}${meta.tune ? " · " + meta.tune : ""}`].concat(L).join("\n");
   }
   const d = meta.drone, row = (k, v) => (v ? `${k}: ${v}` : "");
-  return ["Drone DB", meta.name || "drone", [d.cls, "Betaflight " + verLabel(meta.version)].filter(Boolean).join(" · "), row("Frame", partStr(d.fbrand, d.frame)), row("FC/ESC", droneVal("elec")), row("Motors", droneVal("motors")), row("Props", droneVal("props")), row("Battery", droneVal("batt")), row("Video", droneVal("video")), row("RX", droneVal("rx")), row("Weight", droneVal("weight")), row("Tune", meta.tune), row("Owner", clientName(meta.client)), row("Updated", bakDate(Date.now()))].filter(Boolean).join("\n");
+  return ["Drone DB", meta.name || "drone", [d.cls, "Betaflight " + verLabel(meta.version)].filter(Boolean).join(" · "), row("Frame", partStr(d.fbrand, d.frame)), row("FC", droneVal("elec")), row("ESC", droneVal("esc")), row("Motors", droneVal("motors")), row("Props", droneVal("props")), row("Battery", droneVal("batt")), row("Video", droneVal("video")), row("RX", droneVal("rx")), row("Weight", droneVal("weight")), row("Tune", meta.tune), row("Owner", clientName(meta.client)), row("Updated", bakDate(Date.now()))].filter(Boolean).join("\n");
 }
 function makeQr(text) {
   qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
@@ -272,7 +272,7 @@ function drawQr() {
   c.font = "600 30px Inter, system-ui, sans-serif"; c.fillStyle = "#444";
   c.fillText([d.cls, "Betaflight " + verLabel(meta.version), meta.tune ? "tune " + meta.tune : ""].filter(Boolean).join(" · "), tx, y + 4); y += 52;
   c.font = "500 28px Inter, system-ui, sans-serif"; c.fillStyle = "#111";
-  const rows = [droneVal("elec"), droneVal("motors"), droneVal("props"), droneVal("batt"), droneVal("video")].filter(Boolean);
+  const rows = [[droneVal("elec"), droneVal("esc")].filter(Boolean).join(" + "), droneVal("motors"), droneVal("props"), droneVal("batt"), droneVal("video")].filter(Boolean);
   for (const r of rows) { for (const l of wrapText(c, r, tw).slice(0, 2)) { if (y > H - 80) break; c.fillText(l, tx, y); y += 38; } }
   c.font = "600 24px Inter, system-ui, sans-serif"; c.fillStyle = "#666";
   const own = clientName(meta.client);
