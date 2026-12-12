@@ -10,7 +10,7 @@ vdir = HERE + "/versions" if os.path.isdir(HERE + "/versions") else HERE + "/../
 vers=[json.load(open(p)) for p in sorted(glob.glob(vdir + "/*.json")) if not p.endswith("manifest.json")]
 for v in vers: v.pop("missing", None)
 vjs=";" + json.dumps(vers, separators=(",", ":")).replace("<", "\\u003c") + ".forEach(registerVersion);"
-out=t.replace("/*CORE*/",core).replace("/*LABELS*/",lab).replace("/*CANVAS*/",c).replace("/*LOGO*/",logo).replace("/*VERSIONS*/",vjs)
+out=t.replace("/*CORE*/",core).replace("/*LABELS*/",lab).replace("/*CANVAS*/",c).replace("/*LOGO*/",logo).replace("/*VERSIONS*/",vjs).replace("/*QR*/",open(HERE + "/qrcode.min.js").read()).replace("/*EXTRAS*/",open(HERE + "/extras.js").read())
 assert "/*" not in out[:200]
 open(HERE + "/index.html","w").write(out)
 print("built", len(out))

@@ -65,7 +65,7 @@ body.home,body.dpage{padding-bottom:0}
       <button class="btn" id="hImp">Import log</button>
       <button class="btn pri hobby-only" data-hnew="mine">+ New drone</button>
       <button class="btn pri pro-only" data-hnew="mine">+ My drone</button>
-      <button class="btn pro-only" data-hnew="client">+ Client</button>
+      <button class="btn pro-only" id="hNewCl">+ Client</button>
       <button class="btn gear" id="hSet" title="Settings" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
   </header>
@@ -74,6 +74,14 @@ body.home,body.dpage{padding-bottom:0}
     <div class="hlist" id="gList"></div>
     <div class="hfoot" id="hWhere"></div>
     <div class="hlinks"><button id="hAll">Backup &amp; manage</button><button id="hAbout">About, credits and license</button></div>
+  </div>
+  <div class="cmain" id="cmain">
+    <div class="dstrip"><button class="btn" id="kBack">← Clients</button><div class="kav big" id="kIni"></div><div class="dst"><div class="dsn"><h1 id="kName"></h1><span class="own">CLIENT</span></div><span class="dsum" id="kSum"></span></div><button class="btn" id="kEdit">Edit client</button><button class="btn pri" id="kNew">+ Drone</button></div>
+    <p class="knotes" id="kNotes" hidden></p>
+    <div class="dbody">
+      <div class="lb"><span class="lk">DRONES</span><div class="hlist" id="kDrones"></div><span class="lk" style="margin-top:10px">WORK HISTORY</span><div class="lbl" id="kHist"></div></div>
+      <aside class="lbside"><section class="stats"><div><b id="kNd">0</b><span>drones</span></div><div><b id="kNj">0</b><span>entries</span></div><div><b id="kNp">0</b><span>photos</span></div></section><section class="lshow"><span class="lk">REPORT</span><span class="msg">Everything done on this client's drones, ready to send.</span><button class="btn" id="kReport">Work report</button></section></aside>
+    </div>
   </div>
 </section>
 
@@ -84,6 +92,23 @@ body.home,body.dpage{padding-bottom:0}
 .set{display:flex;gap:6px;align-items:center;margin-left:auto}.set select{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--box2);padding:0 6px;font-size:13px}
 .dtop{margin:10px 0 2px}
 .mot{display:grid;grid-template-columns:1.6fr 1fr 0.9fr;gap:6px}.mot input{min-width:0}.pair{display:grid;grid-template-columns:1.15fr 1fr;gap:6px}.pair>*{min-width:0}
+.card.wide{width:min(1100px,100%)}
+.cmpsel{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}.cmpsel select{min-width:0;height:38px}
+.cmo{overflow:auto}.cmt{width:100%;border-collapse:collapse;font-size:13.5px}.cmt th,.cmt td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}.cmt th{font-size:12px;color:var(--dim)}.cmt tr.sec td{font-weight:800;font-size:11px;letter-spacing:.06em;color:var(--dim);padding-top:14px;text-transform:uppercase}.cmt tr.df td:nth-child(2),.cmt tr.df td:nth-child(3){font-weight:700}.cmt tr.df td:nth-child(3){color:var(--y)}.cmt .dflt{color:var(--dim);font-weight:400}
+.mgh{margin:0;font-size:15px}.mgb{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:13.5px}.mgb p{margin:4px 0;color:var(--dim)}.mgb ul{margin:4px 0 0;padding-left:18px;line-height:1.6}.mgb.warn{border-left-color:var(--y)}.mgb.bad{border-left-color:#e5484d}.mgb.ok{border-left-color:#4ade80}.mgb code{font-size:12.5px}
+.qrcv{max-width:100%;border-radius:10px;background:#fff;justify-self:start}
+.phbig{max-width:100%;max-height:80vh;border-radius:10px;justify-self:center}
+.lph{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.lph img{width:96px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;background:var(--box2)}.lph img.miss{visibility:hidden}
+.pths{display:flex;gap:6px;flex-wrap:wrap}.pth{position:relative}.pth img{width:72px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}.pth button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:11px;border:0;background:#000c;color:#fff;cursor:pointer}
+.clrow{display:inline-flex;align-items:center;gap:8px;margin-left:12px;font-size:13px;color:var(--dim)}.clrow select{height:36px;min-width:180px}
+.cmain{display:none;max-width:1240px;margin:0 auto;padding:0 max(3vw,16px) 40px}
+body.home.cli .cmain{display:block}body.home.cli #hDrop{display:none}
+.kav{display:grid;place-items:center;background:linear-gradient(135deg,var(--box2),var(--line));color:var(--dim);font-weight:800}
+.hcl .kav{width:100%;aspect-ratio:2/1;font-size:44px}.kav.big{width:80px;height:80px;border-radius:40px;font-size:28px;flex:none}
+.knotes{margin:12px 0 0;color:var(--dim);font-size:14px}
+.hsec{grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--dim);margin-top:6px}
+.lh .kd{height:26px;font-size:12px;margin-left:auto}
+#mgOut:empty{display:none}
 .blist{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.blist span{display:inline-flex;align-items:center;gap:4px;padding:4px 4px 4px 10px;border:1px solid var(--line);border-radius:14px;font-size:13px}.blist button{background:none;border:0;color:var(--dim);cursor:pointer;font-size:14px;padding:0 6px}
 .dact{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 body:not(.pro) .pro-only{display:none!important}
@@ -129,7 +154,7 @@ body.home .src{display:none}
 .ctn{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.ctn b{font-size:20px}.ctn span{color:var(--dim);font-size:12px}
 .ctr{display:flex;justify-content:space-between;gap:10px}.ctr span:first-child{color:var(--dim)}
 .ctsrc{font-size:12px;color:var(--was)}.ctsrc:empty{display:none}
-.ctb{display:flex;gap:8px}.ctb .btn{flex:1}
+.ctb{display:flex;gap:8px}.ctb .btn{flex:1;padding:0 6px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .stats{border:1px solid var(--line);border-radius:14px;background:var(--box);padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}.stats b{display:block;font-size:22px}.stats span{font-size:12px;color:var(--dim)}
 .lshow{border:1px solid var(--line);border-radius:14px;background:var(--box);padding:14px;display:flex;flex-direction:column;gap:8px;font-size:13px}.lshow label{display:flex;gap:8px;align-items:center}
 .shead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.verrow{display:flex;gap:6px}.verrow select{flex:1;min-width:0}.verrow .btn{height:36px;font-size:12.5px;white-space:nowrap}.verb{margin-left:auto;font-weight:700}.sht{display:flex;flex-direction:column}.sht b{font-size:18px}
@@ -155,7 +180,7 @@ input.t{height:36px;border:1px solid var(--line);border-radius:7px;background:va
   </div>
   <div class="dbody">
     <div class="lb">
-      <div class="lbadd"><span>Add to the logbook</span><button class="btn pri" id="aTune">Tune change</button><button class="btn" id="aLog">Blackbox log</button><button class="btn" data-add="parts">Part swap</button><button class="btn" data-add="note">Note</button><button class="btn" data-add="repair">Crash / repair</button></div>
+      <div class="lbadd"><span>Add to the logbook</span><button class="btn pri" id="aTune">Tune change</button><button class="btn" id="aLog">Blackbox log</button><button class="btn" id="aBak">FC backup</button><button class="btn" data-add="parts">Part swap</button><button class="btn" data-add="note">Note</button><button class="btn" data-add="repair">Crash / repair</button></div>
       <div class="lbl" id="lbList"></div>
     </div>
     <aside class="lbside">
@@ -168,10 +193,11 @@ input.t{height:36px;border:1px solid var(--line);border-radius:7px;background:va
         <div class="ctsrc" id="cSrc"></div>
         <button class="btn pri" id="cOpen">Open tune sheet</button>
         <div class="ctb"><button class="btn" id="cShot">Screenshot</button><button class="btn" id="cDiff">Export diff</button></div>
-        <span class="msg" id="cMsg"></span>
+        <div class="ctb"><button class="btn" id="cCmp">Compare</button><button class="btn" id="cMig">Upgrade BF</button><button class="btn" id="cQr">QR label</button></div>
+        <span class="msg" id="ctMsg"></span>
       </section>
       <section class="stats"><div><b id="nVer">0</b><span>tune versions</span></div><div><b id="nLog">0</b><span>logs</span></div><div><b id="nEnt">0</b><span>entries</span></div></section>
-      <section class="lshow"><span class="lk">SHOW</span><label><input type="checkbox" data-lshow="tune" checked> Tune changes</label><label><input type="checkbox" data-lshow="log" checked> Logs</label><label><input type="checkbox" data-lshow="other" checked> Parts, notes and repairs</label></section>
+      <section class="lshow"><span class="lk">SHOW</span><label><input type="checkbox" data-lshow="tune" checked> Tune changes</label><label><input type="checkbox" data-lshow="log" checked> Logs and backups</label><label><input type="checkbox" data-lshow="other" checked> Parts, notes and repairs</label></section>
     </aside>
   </div>
 </section>
@@ -274,7 +300,7 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
 
 <div class="dlg" id="dEdit"><div class="card">
   <div class="acts"><h2 style="margin-right:auto" id="eTitle">Drone details</h2><button class="btn pri" id="bDone">Done</button></div>
-<div class="dtop pro-only"><span class="seg" id="own" role="group" aria-label="Whose drone"><button data-o="mine">My drone</button><button data-o="client">Client</button></span></div>
+<div class="dtop pro-only"><span class="seg" id="own" role="group" aria-label="Whose drone"><button data-o="mine">My drone</button><button data-o="client">Client</button></span><label class="clrow" id="clRow" hidden><span>Client</span><select class="s" id="clSel"></select></label></div>
 <div class="dg">
 <label class="f"><span id="nameLbl">Frame</span><input class="t" type="text" id="name" placeholder="e.g. AOS 10UL" autocomplete="off"></label>
 <label class="f"><span>Frame brand</span><input class="t" data-d="fbrand" list="dl-frame" placeholder="brand, e.g. AOS" aria-label="Brand" autocomplete="off"></label>
@@ -299,6 +325,7 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
   <div class="dg" style="grid-template-columns:1fr 160px">
     <label class="f"><span>What</span><input class="t" id="nWhat" placeholder="e.g. Props: HQ 5.1 → Gemfan 51433" autocomplete="off"></label>
     <label class="f"><span>Date</span><input class="t" type="date" id="nDate"></label>
+    <div class="f" style="grid-column:1/-1"><span>Photos</span><div class="ph"><span id="nThumbs" class="pths"></span><label class="btn">Add photos<input type="file" id="nFile" accept="image/*" multiple hidden></label></div></div>
     <label class="f" style="grid-column:1/-1"><span>Details</span><textarea id="nText" rows="3" placeholder="optional" style="border:1px solid var(--line);border-radius:7px;background:var(--box2);padding:8px;font-size:16px;color:var(--ink);font-family:inherit;resize:vertical"></textarea></label>
   </div>
   <div class="acts" style="margin-top:12px"><button class="btn pri" id="nAdd">Add to logbook</button></div>
@@ -309,6 +336,50 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
   <div class="acts"><button class="btn pri" id="vuCheck">Check for new versions</button><label class="btn">Load a version file<input type="file" id="vuFile" accept=".json,application/json" multiple hidden></label></div>
   <div class="msg" id="vuMsg" style="margin-top:8px"></div>
   <p class="msg" id="vuHelp" style="margin-top:12px;line-height:1.5"></p>
+</div></div>
+<div class="dlg" id="dBak"><div class="card">
+  <div class="acts"><h2 style="margin-right:auto">FC backup</h2><button class="btn" data-close>Cancel</button></div>
+  <div class="msg">In the Betaflight CLI type <b>diff all</b>, copy the whole output and paste it here, or load the .txt you saved. It stays in this drone's logbook: you can download it, load its tune, compare it with another backup and move it to a new Betaflight version.</div>
+  <div class="acts"><input class="txt" id="bkName" placeholder="Name, e.g. Before BF update" autocomplete="off" style="flex:1;min-width:180px"><label class="btn">Load .txt<input type="file" id="bkFile" accept=".txt,.TXT,text/plain" hidden></label></div>
+  <textarea id="bkTxt" placeholder="# diff all&#10;# Betaflight / STM32F405 (S405) 2026.12.2 ...&#10;feature -AIRMODE&#10;set motor_pwm_protocol = DSHOT600&#10;..."></textarea>
+  <div class="acts"><button class="btn pri" id="bkSave">Save backup</button><span class="msg" id="bkMsg"></span></div>
+</div></div>
+<div class="dlg" id="dCmp"><div class="card wide">
+  <div class="acts"><h2 style="margin-right:auto">Compare</h2><button class="btn" data-close>Close</button></div>
+  <div class="cmpsel"><select class="s" id="cmA" aria-label="First"></select><button class="btn" id="cmSwap" aria-label="Swap" title="Swap">⇄</button><select class="s" id="cmB" aria-label="Second"></select></div>
+  <div class="acts"><label class="msg"><input type="checkbox" id="cmOnly" checked> Only what's different</label><span class="msg" id="cmInfo"></span></div>
+  <div id="cmOut" class="cmo"></div>
+</div></div>
+<div class="dlg" id="dMig"><div class="card">
+  <div class="acts"><h2 style="margin-right:auto">Upgrade Betaflight</h2><button class="btn" data-close>Close</button></div>
+  <div class="msg">Pasting an old diff all into a new Betaflight often fails: some settings are renamed, some are gone, some work differently. Here you see what changes for this drone, and you get the CLI made for the new version.</div>
+  <div class="acts"><select class="s" id="mgSrc" aria-label="What to move"></select><span class="msg">→</span><select class="s" id="mgTo" aria-label="Target version"></select></div>
+  <div id="mgOut"></div>
+  <label class="msg" id="mgRestL" hidden><input type="checkbox" id="mgRest" checked> Add the rest of the backup (ports, modes, OSD…) as it was</label>
+  <div class="acts"><button class="btn pri" id="mgCli">CLI for the new version</button><button class="btn" id="mgApply">Switch this drone</button><span class="msg" id="mgMsg"></span></div>
+</div></div>
+<div class="dlg" id="dQr"><div class="card">
+  <div class="acts"><h2 style="margin-right:auto">QR label</h2><button class="btn" data-close>Close</button></div>
+  <div class="msg">A label for the drone or its case. Scan it with the phone camera: you get the tune ready to paste in the CLI, or the drone details.</div>
+  <div class="acts"><span class="seg" id="qrWhat"><button data-q="tune" class="on">Tune (CLI)</button><button data-q="info">Drone details</button></span><span class="seg" id="qrSize"><button data-s="wide" class="on">Wide</button><button data-s="square">Tall</button></span></div>
+  <canvas id="qrCv" class="qrcv"></canvas>
+  <div class="acts"><button class="btn pri" id="qrSave">Save image</button><button class="btn" id="qrCopy">Copy QR text</button><span class="msg" id="qrMsg"></span></div>
+</div></div>
+<div class="dlg" id="dPhoto"><div class="card wide"><div class="acts"><span style="margin-right:auto"></span><button class="btn" data-close>Close</button></div><img id="phBig" alt="Photo" class="phbig"></div></div>
+<div class="dlg" id="dClient"><div class="card">
+  <div class="acts"><h2 style="margin-right:auto" id="clTitle">Client</h2><button class="btn" data-close>Cancel</button></div>
+  <div class="dg">
+    <label class="f"><span>Name</span><input class="t" id="cl_name" placeholder="e.g. Marco Rossi" autocomplete="off"></label>
+    <label class="f"><span>Phone / WhatsApp</span><input class="t" id="cl_phone" inputmode="tel" autocomplete="off"></label>
+    <label class="f"><span>Email</span><input class="t" id="cl_email" inputmode="email" autocomplete="off"></label>
+    <label class="f dn"><span>Notes</span><input class="t" id="cl_notes" placeholder="e.g. Flies freestyle, prefers smooth rates" autocomplete="off"></label>
+  </div>
+  <div class="acts"><button class="btn pri" id="clSave">Save</button><button class="btn" id="clDel">Delete client</button><span class="msg" id="clMsg"></span></div>
+</div></div>
+<div class="dlg" id="dRep"><div class="card">
+  <div class="acts"><h2 style="margin-right:auto">Work report</h2><button class="btn" data-close>Close</button></div>
+  <div class="acts"><button class="btn pri" id="rpCopy">Copy</button><button class="btn" id="rpSave">Save .txt</button><span class="msg" id="rpMsg"></span></div>
+  <textarea id="rpTxt" readonly></textarea>
 </div></div>
 <div class="dlg" id="dBrands"><div class="card">
   <div class="acts"><h2 style="margin-right:auto">Brands</h2><button class="btn" data-close>Close</button></div>
@@ -342,6 +413,7 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
     <h3>Credits</h3>
     <ul>
       <li><b>Betaflight</b> firmware, 4.0 to the latest release: setting names, default values, ranges and the simplified tuning slider formulas are taken from each version's source code and checked against its simulator (SITL). GPL-3.0-or-later.</li>
+      <li><b>QR Code Generator</b> by Kazuhiko Arase, for the QR label. MIT license. “QR Code” is a registered trademark of DENSO WAVE INCORPORATED.</li>
       <li><b>Betaflight Configurator</b>: field labels and their translations come from its language files. GPL-3.0.</li>
       <li><b>Inter</b> font by Rasmus Andersson and the Inter Project Authors. SIL Open Font License 1.1.</li>
       <li>Desktop app built with <b>Electron</b> (MIT) and Chromium (see the license files included with the app).</li>
@@ -367,6 +439,7 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
   <div class="grp">From a CLI diff</div>
   <div class="msg">Paste the <b>diff all</b> (or <b>diff</b>) output the client sent you. The active PID profile and rate profile are loaded; anything not in it stays at the Betaflight default. The result becomes the baseline, so your changes show highlighted.</div>
   <textarea id="iTxt" placeholder="# diff all&#10;# Betaflight / STM32H743 (SH74) 2026.12.2 ...&#10;set gyro_lpf1_static_hz = 0&#10;..."></textarea>
+  <label class="msg"><input type="checkbox" id="iKeep" checked> Also keep the whole text as an FC backup in the logbook</label>
   <div class="acts"><button class="btn pri" id="iGo">Import diff</button><span class="msg" id="iMsg"></span></div>
 </div></div>
 
@@ -550,7 +623,7 @@ const P = {
 // ---------- builders ----------
 const num = (k, label, dis) => `<label class="f" data-w="${k}"><span>${esc(label)}</span><input class="n" type="number" inputmode="decimal" data-k="${k}" ${dis ? `data-dis="${dis}"` : ""} min="${SPEC[k][0]}" max="${SPEC[k][1]}" step="${SPEC[k][2]}"></label>`;
 const sel = (k, label, opts) => `<label class="f" data-w="${k}"><span>${esc(label)}</span><select class="s" data-k="${k}">${opts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></label>`;
-const tog = (act, label, on) => `<div class="sw"><span>${esc(label)}</span><button class="tg" data-act="${act}" data-on="${on}" role="switch" aria-label="${esc(label)}"></button></div>`;
+const tog = (act, label, on) => `<div class="sw"><span>${esc(label)}</span><button class="tg" data-bact="${act}" data-on="${on}" role="switch" aria-label="${esc(label)}"></button></div>`;
 const show = (cond, html, cls = "row") => `<div class="${cls}" data-show="${cond}">${html}</div>`;
 const slider = (k, lk, dis) => { const [a, b] = split2(lk); return `<div class="sl" data-w="${k}" ${dis ? `data-disw="${dis}"` : ""}><div class="lb">${esc(a)}${b ? `<small>${esc(b)}</small>` : ""}</div><b data-v="${k}"></b><input type="range" data-k="${k}" ${dis ? `data-dis="${dis}"` : ""} min="${SPEC[k][0]}" max="${SPEC[k][1]}" step="${SPEC[k][2]}" aria-label="${esc(a)}"><div class="old" data-old="${k}" hidden><i></i></div></div>`; };
 const typeOpts = ["PT1", "BIQUAD", "PT2", "PT3"].map((x, i) => [i, x]);
@@ -605,7 +678,7 @@ function viewRates() {
   <div class="pt rt"><span></span>${(RATE_HEAD[S.rates_type] || RATE_HEAD[3]).concat([[t("pidTuningMaxVel"), "°/s"]]).map(([l, s]) => `<div class="h"><span class="lg">${esc(l)}</span><b class="sh">${esc(s)}</b></div>`).join("")}
   ${ax.map(([a, l, col]) => `<div class="ax" style="background:${col}">${esc(t(l).replace(/\s*\[.\]/, ""))}</div>${c(a + "_rc_rate")}${c(a + "_srate")}${c(a + "_expo")}<div class="mv" data-mv="${a}"></div>`).join("")}
   </div>
-  <div class="row" style="padding:12px 0 0">${(LOOKUPS.rates_type || []).includes("ACTUAL") ? '<button class="btn" data-act="wob">Wobble rates 200 / 200 / 0 (Actual)</button>' : ""}<button class="btn" data-act="bfr">BF default rates</button></div>
+  <div class="row" style="padding:12px 0 0">${(LOOKUPS.rates_type || []).includes("ACTUAL") ? '<button class="btn" data-bact="wob">Wobble rates 200 / 200 / 0 (Actual)</button>' : ""}<button class="btn" data-bact="bfr">BF default rates</button></div>
   </section></div><div class="col">
   <section class="box"><div class="grp">${esc(t("pidTuningThrottleLimitType"))}</div>
   <div class="row">${sel("throttle_limit_type", t("pidTuningThrottleLimitType"), [[0, "OFF"], [1, "SCALE"], [2, "CLIP"]])}${num("throttle_limit_percent", t("pidTuningThrottleLimitPercent"))}</div>
@@ -614,7 +687,7 @@ function viewRates() {
 }
 
 function viewFilters() {
-  const fs = (act, k, lk, dis) => `<div class="sl flt" data-w="${k}" data-disw="${dis}"><button class="tg" data-act="${act}" data-on="${act}" role="switch" aria-label="${esc(t(lk))}"></button><div class="lb">${esc(t(lk))}</div><b data-v="${k}"></b><input type="range" data-k="${k}" data-dis="${dis}" min="0.1" max="2" step="0.05" aria-label="${esc(t(lk))}"><div class="old" data-old="${k}" hidden><i></i></div></div>`;
+  const fs = (act, k, lk, dis) => `<div class="sl flt" data-w="${k}" data-disw="${dis}"><button class="tg" data-bact="${act}" data-on="${act}" role="switch" aria-label="${esc(t(lk))}"></button><div class="lb">${esc(t(lk))}</div><b data-v="${k}"></b><input type="range" data-k="${k}" data-dis="${dis}" min="0.1" max="2" step="0.05" aria-label="${esc(t(lk))}"><div class="old" data-old="${k}" hidden><i></i></div></div>`;
   const hz = t("pidTuningStaticCutoffFrequency"), mn = t("pidTuningMinCutoffFrequency"), mx = t("pidTuningMaxCutoffFrequency"), ty = t("pidTuningLowpassFilterType");
   return `<section class="box" data-need="simplified_gyro_filter">
     <div class="scale flt"><span></span><span></span><span></span><div><span>${esc(t("pidTuningSliderHighFiltering"))}</span><span>${esc(t("pidTuningSliderDefaultFiltering"))}</span><span>${esc(t("pidTuningSliderLowFiltering"))}</span></div></div>
@@ -775,7 +848,7 @@ function tuneLabel() {
   const v = (meta.versions || []).find((x) => x.name === meta.tune);
   return v && JSON.stringify(v.S) !== JSON.stringify(S) ? meta.tune + " · edited" : meta.tune;
 }
-const LKIND = { tune: ["TUNE", "#ffbb00"], log: ["LOG", "#5cb3ff"], parts: ["PARTS", "#c084fc"], note: ["NOTE", "#a7a9ae"], repair: ["REPAIR", "#f97373"], build: ["BUILD", "#4ade80"] };
+const LKIND = { tune: ["TUNE", "#ffbb00"], log: ["LOG", "#5cb3ff"], parts: ["PARTS", "#c084fc"], note: ["NOTE", "#a7a9ae"], repair: ["REPAIR", "#f97373"], build: ["BUILD", "#4ade80"], backup: ["BACKUP", "#2dd4bf"] };
 const KLAB = { p: "P", i: "I", d: "D", d_max: "D Max", f: "FF" };
 function keyLabel(k) {
   let m = k.match(/^(p|i|d|d_max|f)_(roll|pitch|yaw)$/); if (m) return m[2][0].toUpperCase() + m[2].slice(1) + " " + KLAB[m[1]];
@@ -796,12 +869,15 @@ const dayLabel = (ts) => { const d = new Date(ts), n = new Date(), y = new Date(
 function renderLog() {
   const L = (meta.log || []).slice().sort((a, b) => b.at - a.at);
   const show = {}; document.querySelectorAll("[data-lshow]").forEach((c) => (show[c.dataset.lshow] = c.checked));
-  const vis = L.filter((e) => (e.kind === "tune" ? show.tune : e.kind === "log" ? show.log : show.other));
+  const vis = L.filter((e) => (e.kind === "tune" ? show.tune : e.kind === "log" || e.kind === "backup" ? show.log : show.other));
   $("#lbList").innerHTML = vis.length ? vis.map((e, j) => {
     const [lab, col] = LKIND[e.kind] || LKIND.note;
-    const btn = e.kind === "tune" && e.ver && (meta.versions || []).some((v) => v.name === e.ver) ? `<div class="lbtn"><button class="btn" data-lver="${esc(e.ver)}">Load this version</button></div>` : "";
-    return `<div class="le"><span class="ld">${esc(dayLabel(e.at))}</span><div class="lr"><i style="background:${col}"></i>${j < vis.length - 1 ? "<s></s>" : ""}</div><div class="lc"><div class="lh"><em style="color:${col}">${lab}</em><b>${esc(e.title || "")}</b><button class="x" data-ldel="${esc(e.id)}" aria-label="Delete entry">Delete</button></div>${e.text ? `<span class="lt">${esc(e.text)}</span>` : ""}${btn}</div></div>`;
+    let btn = e.kind === "tune" && e.ver && (meta.versions || []).some((v) => v.name === e.ver) ? `<div class="lbtn"><button class="btn" data-lver="${esc(e.ver)}">Load this version</button></div>` : "";
+    if (e.kind === "backup" && (meta.backups || []).some((b) => b.id === e.bak)) btn = `<div class="lbtn"><button class="btn" data-bak="${esc(e.bak)}" data-bact="cmp">Compare</button><button class="btn" data-bak="${esc(e.bak)}" data-bact="tune">Load tune</button><button class="btn" data-bak="${esc(e.bak)}" data-bact="mig">Upgrade BF</button><button class="btn" data-bak="${esc(e.bak)}" data-bact="dl">Download</button></div>`;
+    if (e.kind === "log" && e.hdr) btn = `<div class="lbtn"><button class="btn" data-bak="${esc(e.id)}" data-bact="logtune">Load this tune</button></div>`;
+    return `<div class="le"><span class="ld">${esc(dayLabel(e.at))}</span><div class="lr"><i style="background:${col}"></i>${j < vis.length - 1 ? "<s></s>" : ""}</div><div class="lc"><div class="lh"><em style="color:${col}">${lab}</em><b>${esc(e.title || "")}</b><button class="x" data-ldel="${esc(e.id)}" aria-label="Delete entry">Delete</button></div>${e.text ? `<span class="lt">${esc(e.text)}</span>` : ""}${photoHtml(e.photos)}${btn}</div></div>`;
   }).join("") : `<div class="lempty">${L.length ? "Nothing to show with these filters." : "No entries yet. Tune changes, imported logs and the notes you add will appear here."}</div>`;
+  fillPhotos($("#lbList"));
   $("#nVer").textContent = (meta.versions || []).length;
   $("#nLog").textContent = L.filter((e) => e.kind === "log").length;
   $("#nEnt").textContent = L.length;
@@ -810,7 +886,8 @@ function syncView() {
   const nm = (meta.name || "").trim(), ph = meta.drone.photo || "";
   $("#pName").textContent = nm || "New drone";
   $("#pCls").textContent = meta.drone.cls || "";
-  $("#pOwn").textContent = meta.owner === "client" ? "CLIENT" : "MY DRONE";
+  const cn = meta.owner === "client" ? clientName(meta.client) : "";
+  $("#pOwn").textContent = meta.owner === "client" ? (cn ? "CLIENT · " + cn.toUpperCase() : "CLIENT") : "MY DRONE";
   $("#pSum").textContent = droneSummary() || "No details yet: press Edit drone.";
   $("#pImg").hidden = !ph; if (ph) $("#pImg").src = ph; else $("#pImg").removeAttribute("src");
   $("#pIni").textContent = ph ? "" : (nm[0] || "?").toUpperCase();
@@ -824,8 +901,9 @@ function syncView() {
   $("#bBack").textContent = "← " + (nm || "Drone");
   $("#sVer").textContent = "Betaflight " + ((vdata(meta.version) || {}).label || meta.version);
   const cr = $("#crumb");
-  if (document.body.classList.contains("dpage")) cr.innerHTML = `<button data-go="home">Hangar</button><span>/</span><b>${esc(nm || "New drone")}</b>`;
-  else cr.innerHTML = `<button data-go="home">Hangar</button><span>/</span><button data-go="drone">${esc(nm || "New drone")}</button><span>/</span><b>Tune sheet</b>`;
+  const root = meta.mode === "pro" ? `<button data-go="home">Clients</button><span>/</span>` + (cn ? `<button data-go="client">${esc(cn)}</button><span>/</span>` : "") : `<button data-go="home">Hangar</button><span>/</span>`;
+  if (document.body.classList.contains("dpage")) cr.innerHTML = root + `<b>${esc(nm || "New drone")}</b>`;
+  else cr.innerHTML = root + `<button data-go="drone">${esc(nm || "New drone")}</button><span>/</span><b>Tune sheet</b>`;
   renderLog();
 }
 let sheetSnap = null;
@@ -846,6 +924,7 @@ function syncOwner() {
   const cl = meta.mode === "pro" && meta.owner === "client";
   $("#nameLbl").textContent = cl ? "Client / frame" : "Frame";
   $("#name").placeholder = cl ? "e.g. Marco – 5\" freestyle" : "e.g. AOS 10UL";
+  if (typeof syncClientRow === "function") try { syncClientRow(); } catch (e) {}
 }
 const ownerLabel = (o) => (o === "mine" ? "My drone" : "Client");
 function applyMode() {
@@ -943,7 +1022,7 @@ const open = (id) => $(id).classList.add("open");
 
 // ---------- base / new ----------
 $("#bBase").onclick = () => { B = clone(S); const d = new Date(); meta.baseLabel = `baseline set at ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; refresh(); };
-$("#bNew").onclick = () => { $("#saveMsg").textContent = ""; meta.versions = []; meta.log = []; sheetSnap = null; S = sheetDefaults(meta.version); B = bfDefaults(meta.version); meta.baseLabel = "Betaflight defaults"; meta.source = null; meta.name = ""; meta.tune = ""; meta.step = null; meta.drone = {}; syncDrone(); meta.owner = "mine"; syncOwner(); HIST = []; finalStep = null; curId = null; $("#name").value = ""; $("#tune").value = ""; refresh(); lastSig = sheetSig(); saveStatus(""); syncView(); };
+$("#bNew").onclick = () => { $("#saveMsg").textContent = ""; meta.versions = []; meta.log = []; meta.backups = []; meta.client = ""; sheetSnap = null; S = sheetDefaults(meta.version); B = bfDefaults(meta.version); meta.baseLabel = "Betaflight defaults"; meta.source = null; meta.name = ""; meta.tune = ""; meta.step = null; meta.drone = {}; syncDrone(); meta.owner = "mine"; syncOwner(); HIST = []; finalStep = null; curId = null; $("#name").value = ""; $("#tune").value = ""; refresh(); lastSig = sheetSig(); saveStatus(""); syncView(); };
 
 // ---------- import diff ----------
 $("#bImport").onclick = () => { $("#iMsg").textContent = ""; open("#dImp"); };
@@ -955,6 +1034,7 @@ $("#iGo").onclick = () => {
   S = r.state; B = clone(S); meta.baseLabel = "imported diff";
   meta.source = { kind: "diff", file: "", detail: `${r.count} values · PID profile ${r.pidProfile + 1}, rate profile ${r.rateProfile + 1}${v ? " · BF " + v : ""}`, at: Date.now(), S: clone(S), warn: v && !ok ? `Betaflight ${v} isn't in the list: values read as Betaflight ${meta.version}, check them.` : "" };
   addLog({ kind: "log", title: "CLI diff imported", text: meta.source.detail + (meta.source.warn ? "\n" + meta.source.warn : "") });
+  if ($("#iKeep").checked) addBackup(txt, "", true);
   render(); afterImport(); $("#dImp").classList.remove("open");
 };
 
@@ -981,7 +1061,7 @@ $("#lGo").onclick = () => {
   if (craft && !meta.name) { meta.name = craft; $("#name").value = craft; }
   const ld = (h["Log start datetime"] || "").replace("T", " ").slice(0, 16);
   meta.source = { kind: "log", file: logName, detail: [logOffs.length > 1 ? `log ${i + 1} of ${logOffs.length}` : "", craft, ld && !ld.startsWith("0000") ? "flown " + ld : "", v ? "BF " + v : "", r.count + " values"].filter(Boolean).join(" · "), at: Date.now(), S: clone(S), warn: v && !ok ? `Betaflight ${v} isn't in the list: values read as Betaflight ${meta.version}, check them.` : "" };
-  addLog({ kind: "log", title: logName || "Blackbox log", text: meta.source.detail + "\nThe tune was read from the log header." + (meta.source.warn ? "\n" + meta.source.warn : "") });
+  addLog({ kind: "log", title: logName || "Blackbox log", text: meta.source.detail + "\nThe tune was read from the log header." + (meta.source.warn ? "\n" + meta.source.warn : ""), hdr: h });
   render(); afterImport(); $("#dImp").classList.remove("open"); $("#lFile").value = ""; $("#lPick").hidden = $("#lGo").hidden = true; $("#lInfo").textContent = "";
 };
 
@@ -1065,11 +1145,11 @@ let curId = null, HIST = [], finalStep = null;
 async function saveSheet() {
   const name = meta.name.trim() || "Untitled";
   curId = curId || "s" + Date.now().toString(36);
-  return putSheet({ id: curId, owner: meta.owner, name, tune: meta.tune, drone: meta.drone, version: meta.version, saved: Date.now(), S, B, baseLabel: meta.baseLabel, source: meta.source || null, history: HIST, finalStep, versions: meta.versions || [], log: meta.log || [] });
+  return putSheet({ id: curId, owner: meta.owner, name, tune: meta.tune, drone: meta.drone, version: meta.version, saved: Date.now(), S, B, baseLabel: meta.baseLabel, source: meta.source || null, history: HIST, finalStep, versions: meta.versions || [], log: meta.log || [], backups: meta.backups || [], client: meta.client || "" });
 }
 // autosave: a short pause after each change, one write at a time, only when something changed
 let lastSig = "", saveTimer = null, saving = false, saveAgain = false;
-const sheetSig = () => JSON.stringify([meta.owner, meta.name.trim(), meta.tune, meta.drone, meta.version, S, B, meta.baseLabel, meta.source || null, HIST, finalStep, meta.versions || [], meta.log || []]);
+const sheetSig = () => JSON.stringify([meta.owner, meta.name.trim(), meta.tune, meta.drone, meta.version, S, B, meta.baseLabel, meta.source || null, HIST, finalStep, meta.versions || [], meta.log || [], meta.backups || [], meta.client || ""]);
 const saveStatus = (m) => { $("#saveMsg").textContent = m; };
 function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(autoSave, 700); }
 async function autoSave() {
@@ -1082,7 +1162,7 @@ async function autoSave() {
   catch (e) { saveStatus("Couldn't save: " + e.message); }
   saving = false; if (saveAgain) { saveAgain = false; scheduleSave(); }
 }
-function openSheet(x) { setVersion(knownVersion(x.version) ? x.version : LATEST); x = Object.assign({}, x, { version: meta.version }); S = Object.assign(sheetDefaults(x.version), x.S); B = Object.assign(bfDefaults(x.version), x.B); meta.version = x.version; meta.name = x.name || (x.drone && x.drone.frame) || ""; meta.tune = x.tune || ""; meta.drone = Object.assign({}, x.drone || {}); { const d = meta.drone, m = String(d.motors || "").trim().match(/^(.*?)\s*(\d{3,5})\s*kv$/i); if (d.motors && !d.msize && !d.kv) { if (m) { d.msize = m[1]; d.kv = m[2]; } else d.msize = d.motors; delete d.motors; } } syncDrone(); meta.owner = x.owner || "client"; syncOwner(); meta.step = null; HIST = x.history || []; finalStep = x.finalStep ?? null; meta.baseLabel = x.baseLabel || "saved baseline"; meta.source = x.source || null; meta.versions = x.versions || []; meta.log = x.log || []; curId = x.id; $("#name").value = meta.name; $("#tune").value = meta.tune; render(); syncView(); lastSig = sheetSig(); saveStatus(""); setEditing(false); $("#dLoad").classList.remove("open"); sheetSnap = null; goDrone(); }
+function openSheet(x) { setVersion(knownVersion(x.version) ? x.version : LATEST); x = Object.assign({}, x, { version: meta.version }); S = Object.assign(sheetDefaults(x.version), x.S); B = Object.assign(bfDefaults(x.version), x.B); meta.version = x.version; meta.name = x.name || (x.drone && x.drone.frame) || ""; meta.tune = x.tune || ""; meta.drone = Object.assign({}, x.drone || {}); { const d = meta.drone, m = String(d.motors || "").trim().match(/^(.*?)\s*(\d{3,5})\s*kv$/i); if (d.motors && !d.msize && !d.kv) { if (m) { d.msize = m[1]; d.kv = m[2]; } else d.msize = d.motors; delete d.motors; } } syncDrone(); meta.owner = x.owner || "client"; syncOwner(); meta.step = null; HIST = x.history || []; finalStep = x.finalStep ?? null; meta.baseLabel = x.baseLabel || "saved baseline"; meta.source = x.source || null; meta.versions = x.versions || []; meta.log = x.log || []; meta.backups = x.backups || []; meta.client = x.client || ""; curId = x.id; $("#name").value = meta.name; $("#tune").value = meta.tune; render(); syncView(); lastSig = sheetSig(); saveStatus(""); setEditing(false); $("#dLoad").classList.remove("open"); sheetSnap = null; goDrone(); }
 async function showList(q = "") {
   $("#lMsg").textContent = "Loading…"; $("#lList").innerHTML = ""; $("#lFind").value = q; if (!$("#dLoad").classList.contains("open")) $("#lIo").textContent = ""; open("#dLoad");
   let all = []; try { all = await listSheets(); } catch (e) { $("#lMsg").textContent = "Couldn't read the saved sheets."; return; }
@@ -1171,7 +1251,7 @@ $("#bBack").onclick = () => goDrone();
 $("#sVer").onclick = () => setEditing(true);
 $("#aLog").onclick = () => $("#bImport").click();
 $("#cShot").onclick = () => shot(["pid", "rates", "filter"], true, "sheet");
-$("#cDiff").onclick = async () => { try { $("#cMsg").textContent = await saveText(diffText(), fileName("diff")); } catch (e) { $("#cMsg").textContent = "Export cancelled or not allowed."; } setTimeout(() => ($("#cMsg").textContent = ""), 5000); };
+$("#cDiff").onclick = async () => { try { $("#ctMsg").textContent = await saveText(diffText(), fileName("diff")); } catch (e) { $("#ctMsg").textContent = "Export cancelled or not allowed."; } setTimeout(() => ($("#ctMsg").textContent = ""), 5000); };
 let entryKind = "note";
 document.querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => {
   entryKind = b.dataset.add;
@@ -1184,17 +1264,17 @@ $("#nAdd").onclick = () => {
   const w = $("#nWhat").value.trim(); if (!w) { $("#nWhat").focus(); return; }
   const dv = $("#nDate").value, now = new Date(); let at = Date.now();
   if (dv) { const [y, m, dd] = dv.split("-").map(Number); const d = new Date(y, m - 1, dd, 12, 0); if (!isNaN(d) && d.toDateString() !== now.toDateString()) at = d.getTime(); }
-  meta.log = meta.log || []; meta.log.push({ id: "e" + Date.now().toString(36), at, kind: entryKind, title: w, text: $("#nText").value.trim() });
+  meta.log = meta.log || []; meta.log.push({ id: "e" + Date.now().toString(36), at, kind: entryKind, title: w, text: $("#nText").value.trim(), photos: takePending() });
   $("#dEntry").classList.remove("open"); renderLog(); scheduleSave();
 };
 $("#nWhat").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#nAdd").click(); });
 $("#lbList").onclick = (e) => {
   const d = e.target.closest("[data-ldel]"), v = e.target.closest("[data-lver]");
-  if (d) { if (d.dataset.sure) { meta.log = (meta.log || []).filter((x) => x.id !== d.dataset.ldel); renderLog(); scheduleSave(); } else { d.dataset.sure = "1"; d.textContent = "Sure?"; } return; }
+  if (d) { if (d.dataset.sure) { const gone = (meta.log || []).find((x) => x.id === d.dataset.ldel); if (gone && gone.bak) meta.backups = (meta.backups || []).filter((b) => b.id !== gone.bak); meta.log = (meta.log || []).filter((x) => x.id !== d.dataset.ldel); renderLog(); scheduleSave(); } else { d.dataset.sure = "1"; d.textContent = "Sure?"; } return; }
   if (v) { const x = (meta.versions || []).find((z) => z.name === v.dataset.lver); if (x) { setVersion(knownVersion(x.version) ? x.version : meta.version); S = Object.assign(sheetDefaults(meta.version), clone(x.S)); B = clone(S); meta.tune = x.name; $("#tune").value = x.name; render(); addLog({ kind: "tune", title: `Back to "${x.name}"`, text: "Loaded a saved tune version.", ver: x.name }); syncView(); } }
 };
 document.querySelectorAll("[data-lshow]").forEach((c) => (c.onchange = renderLog));
-$("#crumb").onclick = (e) => { const b = e.target.closest("[data-go]"); if (!b) return; if (b.dataset.go === "home") goHome(); else goDrone(); };
+$("#crumb").onclick = (e) => { const b = e.target.closest("[data-go]"); if (!b) return; if (b.dataset.go === "home") goHome(); else if (b.dataset.go === "client") openClient(meta.client); else goDrone(); };
 // ---------- tune versions (hobbyist) ----------
 function renderVers() {
   const L = meta.versions || [];
@@ -1231,7 +1311,7 @@ $("#bDiff").onclick = async () => {
 $("#cSave").onclick = async () => {
   try { $("#cMsg").textContent = await saveText($("#cTxt").value, fileName("cli")); $("#cMsg").className = "msg ok"; } catch (e) { $("#cMsg").textContent = "Saving cancelled or not allowed."; }
 };
-$("#bCli").onclick = () => { $("#cTxt").value = cliText(); $("#cMsg").className = "msg"; open("#dCli"); };
+$("#bCli").onclick = () => { $("#cOnly").parentElement.hidden = false; $("#cTxt").value = cliText(); $("#cMsg").className = "msg"; open("#dCli"); };
 $("#cOnly").onchange = () => ($("#cTxt").value = cliText());
 $("#cCopy").onclick = async () => { try { if (window.imfpv) await imfpv.copyText($("#cTxt").value); else await navigator.clipboard.writeText($("#cTxt").value); $("#cMsg").textContent = "Copied to clipboard."; $("#cMsg").className = "msg ok"; } catch (e) { $("#cTxt").select(); $("#cMsg").textContent = "Automatic copy isn't allowed here: the text is selected, copy it manually."; } };
 
@@ -1267,7 +1347,9 @@ const sheetSum = (x) => { const d = x.drone || {}; return [d.frame, partStr(d.mb
 const okPhoto = (p) => p && /^data:image\/(jpeg|png|webp);base64,/.test(p);
 let homeAll = [];
 async function renderHome() {
-  try { homeAll = await listSheets(); } catch (e) { homeAll = []; }
+  try { homeAll = (await listSheets()).filter((x) => x.kind !== "client"); } catch (e) { homeAll = []; }
+  try { CLIENTS = await listClients(); } catch (e) {}
+  if (document.body.classList.contains("cli") && curClient) { curClient = CLIENTS.find((c) => c.id === curClient.id) || curClient; drawClient(); }
   homeAll.sort((a, b) => b.saved - a.saved);
   $("#hWhere").textContent = db ? "Your drones are saved in your Claude account, on Mac and iPhone." : window.imfpv ? "Your drones are saved on this computer." : "Your drones are saved in this browser.";
   drawHome();
@@ -1286,6 +1368,19 @@ function drawHome() {
   $("#hAll").hidden = !homeAll.length;
   $("#hAll").textContent = meta.mode === "pro" ? "Open database" : "Backup & manage";
   const card = (x) => { const d = x.drone || {}; return `<button class="hit" data-hopen="${esc(x.id)}">${okPhoto(d.photo) ? `<img src="${d.photo}" alt="">` : `<span class="ph0">${esc(((x.name || "?").trim()[0] || "?").toUpperCase())}</span>`}<div class="hb2"><div><b>${esc(x.name)}</b> <span class="ctag">${esc(d.cls || "")}</span>${meta.mode === "pro" ? `<span class="own">${(x.owner || "client") === "mine" ? "MY DRONE" : "CLIENT"}</span>` : ""}</div><span class="sp">${esc(sheetSum(x) || "No details yet")}</span><div class="ft"><span class="tc">${x.tune ? "Tune: " + esc(x.tune) : (x.log || []).some((e) => e.kind === "tune" || e.kind === "log") ? "Tune saved" : "No tune yet"}</span>BF ${esc(x.version)}<span class="ag">${esc(ago(x.saved))}</span></div></div></button>`; };
+  if (meta.mode === "pro") {
+    const cq = CLIENTS.filter((c) => !q || [c.name, c.phone, c.email, c.notes].join(" ").toLowerCase().includes(q)).sort((a, b) => lastWork(clientDrones(b.id)) - lastWork(clientDrones(a.id)) || a.name.localeCompare(b.name));
+    const mine = list.filter((x) => x.owner === "mine"), loose = list.filter((x) => x.owner !== "mine" && !CLIENTS.some((c) => c.id === x.client));
+    const inCl = q ? list.filter((x) => x.owner !== "mine" && CLIENTS.some((c) => c.id === x.client)) : [];
+    $("#hTitle").textContent = q ? "Search" : "Clients";
+    $("#hCount").textContent = q ? `${cq.length + list.length} found` : `${CLIENTS.length} ${CLIENTS.length === 1 ? "client" : "clients"} · ${homeAll.length} ${homeAll.length === 1 ? "drone" : "drones"}`;
+    let h = cq.map(clientCard).join("") + (q ? "" : `<button class="hadd" data-hnewcl="1"><i>+</i>Add a client<small>each client gets their own hangar</small></button>`);
+    if (inCl.length) h += `<div class="hsec">CLIENT DRONES</div>` + inCl.map(card).join("");
+    h += `<div class="hsec">MY DRONES</div>` + mine.map(card).join("") + (q ? "" : `<button class="hadd" data-hnew="mine"><i>+</i>Add a drone of yours<small>or drop a blackbox log here</small></button>`);
+    if (loose.length) h += `<div class="hsec">CLIENT DRONES WITHOUT A CLIENT</div>` + loose.map(card).join("");
+    $("#gList").innerHTML = q && !cq.length && !list.length ? `<div class="hempty">Nothing matches “${esc(q)}”.</div>` : h;
+    return;
+  }
   $("#gList").innerHTML = (list.length ? list.map(card).join("") : q ? `<div class="hempty">Nothing matches “${esc(q)}”.</div>` : "") + (q ? "" : `<button class="hadd" data-hnew="mine"><i>+</i>Add a drone<small>or drop a blackbox log here</small></button>`);
 }
 $("#hChips").onclick = (e) => { const b = e.target.closest("[data-cls]"); if (b) { homeCls = b.dataset.cls; drawHome(); } };
@@ -1299,15 +1394,17 @@ $("#hDrop").addEventListener("drop", (e) => {
   $("#bNew").click(); goDrone(); $("#bImport").click();
   try { const dt = new DataTransfer(); dt.items.add(f); $("#lFile").files = dt.files; $("#lFile").dispatchEvent(new Event("change", { bubbles: true })); } catch (err) {}
 });
-async function goHome(q = "") { document.querySelectorAll(".dlg.open").forEach((d) => d.classList.remove("open")); if (!document.body.classList.contains("home") && !document.body.classList.contains("dpage")) goDrone(); await autoSave(); document.body.classList.remove("dpage"); document.body.classList.add("home"); $("#hFind").value = q; window.scrollTo(0, 0); renderHome(); }
-$("#hFind").addEventListener("input", drawHome);
+async function goHome(q = "") { document.querySelectorAll(".dlg.open").forEach((d) => d.classList.remove("open")); document.body.classList.remove("cli"); curClient = null; if (!document.body.classList.contains("home") && !document.body.classList.contains("dpage")) goDrone(); await autoSave(); document.body.classList.remove("dpage"); document.body.classList.add("home"); $("#hFind").value = q; window.scrollTo(0, 0); renderHome(); }
+$("#hFind").addEventListener("input", () => { if (document.body.classList.contains("cli")) { document.body.classList.remove("cli"); curClient = null; } drawHome(); });
 $("#hFind").addEventListener("keydown", (e) => { if (e.key === "Enter") { const first = $("#gList .hit"); if (first) first.click(); } });
-$("#gList").onclick = (e) => { const n = e.target.closest("[data-hnew]"); if (n) { newDrone("mine"); return; } const b = e.target.closest("[data-hopen]"); if (b) openSheet(homeAll.find((x) => x.id === b.dataset.hopen)); };
+$("#gList").onclick = (e) => { const k = e.target.closest("[data-kopen]"); if (k) { openClient(k.dataset.kopen); return; } if (e.target.closest("[data-hnewcl]")) { editClient(null); return; } const n = e.target.closest("[data-hnew]"); if (n) { newDrone("mine"); return; } const b = e.target.closest("[data-hopen]"); if (b) openSheet(homeAll.find((x) => x.id === b.dataset.hopen)); };
 document.querySelectorAll(".hbr [data-hnew]").forEach((b) => (b.onclick = () => newDrone(b.dataset.hnew)));
 $("#hImp").onclick = () => { $("#bNew").click(); goDrone(); $("#bImport").click(); };
 $("#hAll").onclick = () => showList();
 $("#goHome").onclick = () => goHome();
 $("#goHome").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHome(); } };
+/*QR*/
+/*EXTRAS*/
 renderHome();
 
 refreshVerSelect(); buildBrandLists();

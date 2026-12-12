@@ -224,6 +224,79 @@ function convertState(s, from, to) {
   return out;
 }
 
+// --- full CLI backups (diff all / dump): every line, so two backups can be compared ---
+const ONE_ARG = new Set(["name", "mixer", "map", "board_name", "manufacturer_id"]);
+const KEY_ARGS = { resource: 3, vtxtable: 3, mode_color: 3, dma: 3 };
+function backupLines(text) {
+  const out = new Map(); let sec = "master", restoring = false;
+  for (const raw of String(text || "").split(/\r?\n/)) {
+    const line = raw.trim(); if (!line) continue;
+    if (/^#\s*restore original/i.test(line)) { restoring = true; continue; }
+    if (line.startsWith("#")) continue;
+    const t = line.split(/\s+/), c = t[0].toLowerCase();
+    if (c === "profile" || c === "rateprofile") {
+      if (restoring) out.set("active " + c, { sec: "master", key: c === "profile" ? "active PID profile" : "active rate profile", val: t[1] || "0", line });
+      else sec = c + " " + (t[1] || "0");
+      restoring = false; continue;
+    }
+    if (["batch", "defaults", "save", "diff", "dump", "exit", "mcu_id", "signature", "status", "version"].includes(c)) continue;
+    let key, val;
+    if (c === "set") { const m = line.match(/^set\s+(\S+)\s*=\s*(.*)$/i); if (!m) continue; key = m[1].toLowerCase(); val = m[2].trim(); }
+    else if (c === "feature" || c === "beacon") { const f = t[1] || ""; key = c + " " + f.replace(/^-/, ""); val = f.startsWith("-") ? "off" : "on"; }
+    else if (ONE_ARG.has(c)) { key = c; val = t.slice(1).join(" "); }
+    else { const n = KEY_ARGS[c] || 2; key = t.slice(0, n).join(" "); val = t.slice(n).join(" ") || "on"; }
+    out.set(sec + "|" + key, { sec, key, val, line });
+  }
+  return out;
+}
+function compareBackups(a, b) {
+  const A = backupLines(a), B = backupLines(b), rows = [];
+  for (const [k, x] of B) { const y = A.get(k); if (!y) rows.push({ sec: x.sec, key: x.key, a: null, b: x.val }); else if (y.val !== x.val) rows.push({ sec: x.sec, key: x.key, a: y.val, b: x.val }); }
+  for (const [k, y] of A) if (!B.has(k)) rows.push({ sec: y.sec, key: y.key, a: y.val, b: null });
+  const so = (s) => (s === "master" ? 0 : s.startsWith("profile") ? 1 : 2);
+  return rows.sort((p, q) => so(p.sec) - so(q.sec) || p.sec.localeCompare(q.sec));
+}
+function backupInfo(text) {
+  const t = String(text || ""), v = detectVersion(t);
+  const bm = t.match(/^board_name\s+(\S+)/m) || t.match(/board_name:\s*(\S+)/i) || t.match(/Betaflight\s*\/\s*(\S+)/i);
+  const cm = t.match(/^set\s+craft_name\s*=\s*(.+)$/m) || t.match(/^name\s+(.+)$/m);
+  const kind = /^#\s*dump/im.test(t) ? "dump" : /^#\s*diff\s+all/im.test(t) ? "diff all" : /^#\s*diff/im.test(t) ? "diff" : "CLI";
+  return { version: v, board: bm ? bm[1].replace(/,$/, "") : "", craft: cm ? cm[1].trim() : "", kind, lines: backupLines(t).size };
+}
+
+// --- moving a tune to another Betaflight version: what is renamed, dropped, new or reset ---
+const fmtIn = (k, val, v) => { const d = vdata(v), lk = (d && d.lookups && d.lookups[k]) || (!d && BASE_LOOKUPS[k]); if (Array.isArray(val)) return val.join(","); return lk && lk[val] !== undefined ? lk[val] : String(val); };
+const keysOf = (v) => { const d = vdata(v); return d ? Object.keys(d.alias).concat(extrasOf(v)) : Object.keys(bfDefaults(v)); };
+function migrateReport(s, from, to) {
+  const out = convertState(s, from, to), dA = bfDefaults(from), dB = bfDefaults(to);
+  const A = new Set(keysOf(from)), Bk = new Set(keysOf(to));
+  const semA = (vdata(from) || {}).dsem || "dmax", semB = (vdata(to) || {}).dsem || "dmax";
+  const r = { state: out, from, to, renamed: [], dropped: [], added: [], reset: [], moved: [], dswap: semA !== semB, agScale: 0 };
+  const sa = settingOf("anti_gravity_gain", from), sb = settingOf("anti_gravity_gain", to);
+  if (sa && sb && sa.max !== undefined && sb.max !== undefined) r.agScale = sa.max <= 1000 && sb.max > 1000 ? 100 : sa.max > 1000 && sb.max <= 1000 ? 0.01 : 0;
+  // settings never changed from the old default take the new version's default
+  const atDef = new Set([...A].filter((k) => k in s && Bk.has(k) && k in dB && fmtIn(k, s[k], from) === fmtIn(k, dA[k], from)));
+  const dk = (ax) => ["d_" + ax, "d_max_" + ax];
+  if (r.dswap) for (const ax of ["roll", "pitch", "yaw"]) { const [a1, a2] = dk(ax); if (!(atDef.has(a1) && atDef.has(a2))) { atDef.delete(a1); atDef.delete(a2); } }
+  atDef.forEach((k) => { out[k] = Array.isArray(dB[k]) ? dB[k].slice() : dB[k]; });
+  r.newDefaults = atDef.size;
+  for (const k of new Set([...A, ...Bk])) {
+    if (!(k in s) && !(k in dB)) continue;
+    if (atDef.has(k)) { if (cliName(k, from) !== cliName(k, to)) r.renamed.push({ k, a: cliName(k, from), b: cliName(k, to) }); continue; }
+    const inA = A.has(k), inB = Bk.has(k);
+    if (inA && inB) {
+      if (cliName(k, from) !== cliName(k, to)) r.renamed.push({ k, a: cliName(k, from), b: cliName(k, to) });
+      const va = fmtIn(k, s[k], from), vb = fmtIn(k, out[k], to);
+      if (va === vb) continue;
+      if (r.dswap && /^d(_max)?_(roll|pitch|yaw)$/.test(k)) { r.moved.push({ k, a: va, b: vb }); continue; }
+      if (k === "anti_gravity_gain" && r.agScale) { r.moved.push({ k, a: va, b: vb, why: "scale" }); continue; }
+      r.reset.push({ k, cli: cliName(k, to), a: va, b: vb });
+    } else if (inA) { if (fmtIn(k, s[k], from) !== fmtIn(k, dA[k], from)) r.dropped.push({ k, cli: cliName(k, from), a: fmtIn(k, s[k], from) }); }
+    else if (k in dB) r.added.push({ k, cli: cliName(k, to), b: fmtIn(k, dB[k], to) });
+  }
+  return r;
+}
+
 // --- CLI export ---
 function fmtVal(k, v) {
   if (Array.isArray(v)) return v.join(",");
@@ -371,4 +444,4 @@ function stateFromHeader(h, version) {
   return { state: s, count: n };
 }
 
-if (typeof module !== "undefined") module.exports = { VERSIONS, VER_ORDER, LATEST, registerVersion, useVersion, has, cliName, extrasOf, settingOf, versionList, convertState, scopeKeys, bfDefaults, sheetDefaults, applySimplifiedPids, applySimplifiedDterm, applySimplifiedGyro, toCli, parseDiff, detectVersion, LOOKUPS, findLogs, readHeader, headerVersion, stateFromHeader, PID_PROFILE_KEYS, MASTER_KEYS, RATE_PROFILE_KEYS };
+if (typeof module !== "undefined") module.exports = { VERSIONS, VER_ORDER, LATEST, registerVersion, useVersion, has, cliName, extrasOf, settingOf, versionList, convertState, scopeKeys, backupLines, compareBackups, backupInfo, migrateReport, fmtIn, bfDefaults, sheetDefaults, applySimplifiedPids, applySimplifiedDterm, applySimplifiedGyro, toCli, parseDiff, detectVersion, LOOKUPS, findLogs, readHeader, headerVersion, stateFromHeader, PID_PROFILE_KEYS, MASTER_KEYS, RATE_PROFILE_KEYS };
