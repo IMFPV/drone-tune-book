@@ -83,7 +83,8 @@ body.home,body.dpage{padding-bottom:0}
 .top .qf{flex:1;min-width:180px;max-width:560px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--box2);padding:0 12px;font-size:16px;color:var(--ink)}
 .set{display:flex;gap:6px;align-items:center;margin-left:auto}.set select{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--box2);padding:0 6px;font-size:13px}
 .dtop{margin:10px 0 2px}
-.mot{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mot input{min-width:0}
+.mot{display:grid;grid-template-columns:1.6fr 1fr 0.9fr;gap:6px}.mot input{min-width:0}.pair{display:grid;grid-template-columns:1.15fr 1fr;gap:6px}.pair>*{min-width:0}
+.blist{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.blist span{display:inline-flex;align-items:center;gap:4px;padding:4px 4px 4px 10px;border:1px solid var(--line);border-radius:14px;font-size:13px}.blist button{background:none;border:0;color:var(--dim);cursor:pointer;font-size:14px;padding:0 6px}
 .dact{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 body:not(.pro) .pro-only{display:none!important}
 body.pro .hobby-only{display:none!important}
@@ -276,16 +277,18 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
 <div class="dtop pro-only"><span class="seg" id="own" role="group" aria-label="Whose drone"><button data-o="mine">My drone</button><button data-o="client">Client</button></span></div>
 <div class="dg">
 <label class="f"><span id="nameLbl">Frame</span><input class="t" type="text" id="name" placeholder="e.g. AOS 10UL" autocomplete="off"></label>
+<label class="f"><span>Frame brand</span><input class="t" data-d="fbrand" list="dl-frame" placeholder="brand, e.g. AOS" aria-label="Brand" autocomplete="off"></label>
 <div class="f"><span>Betaflight</span><div class="verrow"><select class="s" id="ver" aria-label="Betaflight version"></select><button class="btn" id="bVerUpd" title="Look for new Betaflight versions">Update list</button></div></div>
 <label class="f"><span>Class</span><select class="s" data-d="cls"><option value="">—</option><option>Whoop</option><option>Cinewhoop</option><option>Toothpick</option><option>3"</option><option>5"</option><option>7"</option><option>10"</option><option>Other</option></select></label>
 <label class="f pro-only"><span>Tune</span><input class="t" type="text" id="tune" placeholder="e.g. Freestyle v2" autocomplete="off"></label>
-<label class="f"><span>Electronics (FC / ESC)</span><input class="t" data-d="elec" placeholder="e.g. F405 stack, 55A ESC" autocomplete="off"></label>
-<label class="f"><span>Receiver</span><select class="s" data-d="rx"><option value="">—</option><option>ELRS</option><option>TBS Crossfire</option><option>TBS Tracer</option><option>Other</option></select></label>
-<div class="f"><span>Motors</span><div class="mot"><input class="t" data-d="msize" placeholder="size, e.g. 2207" aria-label="Motor size" autocomplete="off"><input class="t" data-d="kv" inputmode="numeric" placeholder="KV, e.g. 1950" aria-label="Motor KV" autocomplete="off"></div></div>
+<div class="f"><span>Electronics (FC / ESC)</span><div class="pair"><input class="t" data-d="ebrand" list="dl-elec" placeholder="brand" aria-label="Brand" autocomplete="off"><input class="t" data-d="elec" placeholder="e.g. F405 V4 stack 55A" aria-label="Electronics model" autocomplete="off"></div></div>
+<div class="f"><span>Receiver</span><div class="pair"><input class="t" data-d="rbrand" list="dl-rx" placeholder="brand" aria-label="Brand" autocomplete="off"><select class="s" data-d="rx" aria-label="Receiver system"><option value="">—</option><option>ELRS</option><option>TBS Crossfire</option><option>TBS Tracer</option><option>Other</option></select></div></div>
+<div class="f"><span>Motors</span><div class="mot"><input class="t" data-d="mbrand" list="dl-motors" placeholder="brand" aria-label="Brand" autocomplete="off"><input class="t" data-d="msize" placeholder="size, e.g. 2207" aria-label="Motor size" autocomplete="off"><input class="t" data-d="kv" inputmode="numeric" placeholder="KV, e.g. 1950" aria-label="Motor KV" autocomplete="off"></div></div>
 <label class="f"><span>Dry weight (g)</span><input class="t" data-d="weight" inputmode="numeric" placeholder="e.g. 420" autocomplete="off"></label>
-<label class="f"><span>Props</span><input class="t" data-d="props" placeholder="e.g. 5.1 x 4.3 tri-blade" autocomplete="off"></label>
-<label class="f"><span>Battery</span><input class="t" data-d="batt" placeholder="e.g. 6S 1100 mAh" autocomplete="off"></label>
-<label class="f"><span>Video</span><input class="t" data-d="video" placeholder="e.g. DJI O4 Pro" autocomplete="off"></label>
+<div class="f"><span>Props</span><div class="pair"><input class="t" data-d="pbrand" list="dl-props" placeholder="brand" aria-label="Brand" autocomplete="off"><input class="t" data-d="props" placeholder="e.g. 5.1 x 4.3 tri" aria-label="Props model" autocomplete="off"></div></div>
+<div class="f"><span>Battery</span><div class="pair"><input class="t" data-d="bbrand" list="dl-batt" placeholder="brand" aria-label="Brand" autocomplete="off"><input class="t" data-d="batt" placeholder="e.g. 6S 1100 mAh" aria-label="Battery" autocomplete="off"></div></div>
+<div class="f"><span>Video</span><div class="pair"><input class="t" data-d="vbrand" list="dl-video" placeholder="brand" aria-label="Brand" autocomplete="off"><input class="t" data-d="video" placeholder="e.g. O4 Pro" aria-label="Video system" autocomplete="off"></div></div>
+<div id="brandLists" hidden></div>
 <div class="f dphoto"><span>Photo</span><div class="ph"><img id="dImg" hidden alt="Drone photo"><label class="btn" id="dAdd">Add photo<input type="file" id="dFile" accept="image/*" hidden></label><button class="btn" id="dDel" hidden>Remove</button></div></div>
 <label class="f dn"><span>Notes</span><input class="t" data-d="notes" placeholder="anything else worth knowing" autocomplete="off"></label>
 </div>
@@ -307,12 +310,19 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
   <div class="msg" id="vuMsg" style="margin-top:8px"></div>
   <p class="msg" id="vuHelp" style="margin-top:12px;line-height:1.5"></p>
 </div></div>
+<div class="dlg" id="dBrands"><div class="card">
+  <div class="acts"><h2 style="margin-right:auto">Brands</h2><button class="btn" data-close>Close</button></div>
+  <p class="msg" style="margin:0 0 8px">Your own brands appear in the menus next to the built-in ones. Type a new brand in any drone field to add it, or add it here.</p>
+  <div class="acts"><select class="s" id="brCat" style="height:38px"></select><input class="txt" id="brNew" placeholder="New brand" autocomplete="off" style="flex:1;min-width:140px"><button class="btn pri" id="brAdd">Add</button></div>
+  <div id="brList" style="margin-top:12px"></div>
+</div></div>
 <div class="dlg" id="dSet"><div class="card">
   <div class="acts"><h2 style="margin-right:auto">Settings</h2><button class="btn" data-close>Close</button></div>
   <div class="sets">
     <div class="srow"><span><b>Field labels</b><small>Language of the Betaflight names on the sheets and screenshots.</small></span><span class="seg" id="lang"><button data-l="en">English</button><button data-l="it">Italiano</button></span></div>
     <div class="srow"><span><b>Mode</b><small id="modeTip"></small></span><span class="seg" id="mode"><button data-m="hobby">Hobbyist</button><button data-m="pro">Pro (beta)</button></span></div>
     <div class="srow"><span><b>Betaflight versions</b><small>Add the versions released after this app.</small></span><button class="btn" id="setVer">Update list</button></div>
+    <div class="srow"><span><b>Brands</b><small>The brand menus for motors, props, electronics and more. Brands you type are added by themselves.</small></span><button class="btn" id="setBrands">Manage</button></div>
     <div class="srow"><span><b>About</b><small>Credits, license and source code.</small></span><button class="btn" id="aboutLink">About</button></div>
   </div>
 </div></div>
@@ -798,7 +808,11 @@ function openVerUpd() {
     : `This page can't reach GitHub by itself. If “Check” doesn't work, download the new version’s <b>.json</b> file from <a href="https://github.com/IMFPV/drone-tune-book/tree/main/versions" target="_blank" rel="noopener">github.com/IMFPV/drone-tune-book/versions</a> and load it here. It stays saved in this browser.`;
   open("#dVerUpd");
 }
-$("#bVerUpd").onclick = $("#setVer").onclick = () => { $("#dSet").classList.remove("open"); openVerUpd(); };
+$("#bVerUpd").onclick = $("#setBrands").onclick = () => { $("#dSet").classList.remove("open"); renderBrands(); open("#dBrands"); };
+$("#brAdd").onclick = () => { const n = $("#brNew").value.trim(); if (!n) return; rememberBrand($("#brCat").value, n); $("#brNew").value = ""; const c = $("#brCat").value; renderBrands(); $("#brCat").value = c; };
+$("#brNew").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#brAdd").click(); });
+$("#brList").onclick = (e) => { const b = e.target.closest("[data-brdel]"); if (!b) return; const [c, i] = b.dataset.brdel.split(":"); myBrands[c].splice(+i, 1); try { localStorage.setItem("ddb-brands", JSON.stringify(myBrands)); } catch (err) {} buildBrandLists(); renderBrands(); };
+$("#setVer").onclick = () => { $("#dSet").classList.remove("open"); openVerUpd(); };
 $("#vuCheck").onclick = async () => {
   $("#vuMsg").textContent = "Checking GitHub…";
   try { const a = await updateVersions(true); $("#vuMsg").textContent = a.length ? `Added: Betaflight ${a.join(", ")}.` : `Up to date: Betaflight ${versionList()[0].label} is the latest.`; if (a.length) openVerUpd(), ($("#vuMsg").textContent = `Added: Betaflight ${a.join(", ")}.`); }
@@ -1083,8 +1097,43 @@ function recompute(what) {
 
 // ---------- drone info ----------
 const DRONE = [["frame", "Frame"], ["elec", "Electronics"], ["rx", "Receiver"], ["motors", "Motors"], ["weight", "Dry weight"], ["props", "Props"], ["batt", "Battery"], ["video", "Video"], ["notes", "Notes"]];
+// brand menus: built-in lists plus the brands the person adds
+const BRANDS = {
+  frame: ["AOS", "Armattan", "Axisflying", "BetaFPV", "Catalyst Machineworks", "Diatone", "Five33", "Flywoo", "Foxeer", "GEPRC", "HappyModel", "iFlight", "ImpulseRC", "Lumenier", "Pyrodrone", "Rotor Riot", "Shendrones", "SpeedyBee", "TBS"],
+  elec: ["Aikon", "Axisflying", "BetaFPV", "BrainFPV", "Diatone", "Flywoo", "Foxeer", "GEPRC", "HappyModel", "HGLRC", "Hobbywing", "Holybro", "iFlight", "JHEMCU", "Lumenier", "Matek", "Orqa", "RushFPV", "SpeedyBee", "T-Motor", "TBS", "Voltara"],
+  rx: ["BetaFPV", "Foxeer", "HappyModel", "iFlight", "Jumper", "Matek", "RadioMaster", "SpeedyBee", "TBS"],
+  motors: ["Axisflying", "BetaFPV", "BrotherHobby", "Diatone", "DYS", "EMAX", "Flywoo", "Foxeer", "GEPRC", "HappyModel", "HGLRC", "iFlight", "Lumenier", "MEPS", "Pyrodrone", "RCinpower", "SpeedyBee", "Sunnysky", "T-Hobby", "T-Motor", "Xnova"],
+  props: ["Azure Power", "BetaFPV", "DALprop", "EMAX", "Ethix", "Foxeer", "Gemfan", "GEPRC", "HappyModel", "HQProp", "iFlight", "Lumenier", "T-Motor"],
+  batt: ["Auline", "BetaFPV", "CNHL", "Dogcom", "GEPRC", "GNB", "iFlight", "Lumenier", "Molicel", "Ovonic", "Samsung", "Sony / Murata", "Tattu"],
+  video: ["Caddx", "DJI", "Foxeer", "HDZero", "RunCam", "RushFPV", "TBS", "Walksnail"],
+};
+const BRAND_CAT = { fbrand: "frame", ebrand: "elec", rbrand: "rx", mbrand: "motors", pbrand: "props", bbrand: "batt", vbrand: "video" };
+const CAT_LABEL = { frame: "Frame", elec: "Electronics", rx: "Receiver", motors: "Motors", props: "Props", batt: "Battery", video: "Video" };
+let myBrands = {}; try { myBrands = JSON.parse(localStorage.getItem("ddb-brands") || "{}") || {}; } catch (e) {}
+const brandsOf = (cat) => [...new Set(BRANDS[cat].concat(myBrands[cat] || []))].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+function buildBrandLists() { $("#brandLists").innerHTML = Object.keys(BRANDS).map((c) => `<datalist id="dl-${c}">${brandsOf(c).map((b) => `<option value="${esc(b)}"></option>`).join("")}</datalist>`).join(""); }
+function rememberBrand(cat, name) {
+  const n = String(name || "").trim(); if (!n || n.length > 40) return;
+  if (brandsOf(cat).some((b) => b.toLowerCase() === n.toLowerCase())) return;
+  (myBrands[cat] = myBrands[cat] || []).push(n);
+  try { localStorage.setItem("ddb-brands", JSON.stringify(myBrands)); } catch (e) {}
+  buildBrandLists();
+}
+function renderBrands() {
+  $("#brCat").innerHTML = Object.keys(BRANDS).map((c) => `<option value="${c}">${CAT_LABEL[c]}</option>`).join("");
+  const any = Object.keys(myBrands).some((c) => (myBrands[c] || []).length);
+  $("#brList").innerHTML = any ? Object.keys(BRANDS).filter((c) => (myBrands[c] || []).length).map((c) => `<b style="font-size:13px">${CAT_LABEL[c]}</b><div class="blist">${myBrands[c].map((b, i) => `<span>${esc(b)}<button data-brdel="${c}:${i}" aria-label="Remove ${esc(b)}">×</button></span>`).join("")}</div>`).join("") : '<div class="msg">No brands of your own yet.</div>';
+}
+const partStr = (brand, model) => [String(brand || "").trim(), String(model || "").trim()].filter(Boolean).join(" ");
 const motorStr = (d) => { const s = String(d.msize || "").trim(), k = String(d.kv || "").trim().replace(/\s*kv$/i, ""); return s || k ? [s, k ? k + "KV" : ""].filter(Boolean).join(" ") : String(d.motors || "").trim(); };
-const droneVal = (k) => { if (k === "motors") return motorStr(meta.drone); const v = (meta.drone[k] || "").trim(); if (k === "frame" && v === (meta.name || "").trim()) return ""; return v && k === "weight" && /^\d+([.,]\d+)?$/.test(v) ? v + " g" : v; };
+const droneVal = (k) => { const d = meta.drone;
+  if (k === "motors") return partStr(d.mbrand, motorStr(d));
+  if (k === "elec") return partStr(d.ebrand, d.elec);
+  if (k === "rx") return partStr(d.rbrand, d.rx);
+  if (k === "props") return partStr(d.pbrand, d.props);
+  if (k === "batt") return partStr(d.bbrand, d.batt);
+  if (k === "video") return partStr(d.vbrand, d.video);
+  if (k === "frame") { const nm = (meta.name || "").trim().toLowerCase(), fb = String(d.fbrand || "").trim(), fr = String(d.frame || "").trim(); const s = partStr(fr && fr.toLowerCase() !== nm ? fb : "", fr && fr.toLowerCase() !== nm ? fr : ""); return s || (fb && !nm.includes(fb.toLowerCase()) ? fb : ""); } const v = (meta.drone[k] || "").trim(); if (k === "frame" && v === (meta.name || "").trim()) return ""; return v && k === "weight" && /^\d+([.,]\d+)?$/.test(v) ? v + " g" : v; };
 const droneSummary = () => DRONE.filter(([k]) => k !== "notes").map(([k]) => droneVal(k)).filter(Boolean).join(" · ");
 function syncDrone() {
   document.querySelectorAll("[data-d]").forEach((el) => { if (el !== document.activeElement) el.value = meta.drone[el.dataset.d] || ""; });
@@ -1210,7 +1259,7 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", (e) => {
   const el = e.target;
-  if (el.dataset.d) { meta.drone[el.dataset.d] = el.value; syncDrone(); scheduleSave(); return; }
+  if (el.dataset.d) { meta.drone[el.dataset.d] = el.value; if (BRAND_CAT[el.dataset.d]) rememberBrand(BRAND_CAT[el.dataset.d], el.value); syncDrone(); scheduleSave(); return; }
   if (el.id === "ver") { const from = meta.version, to = el.value; const fresh = JSON.stringify(S) === JSON.stringify(sheetDefaults(from)); S = fresh ? sheetDefaults(to) : convertState(S, from, to); B = meta.baseLabel === "Betaflight defaults" ? bfDefaults(to) : convertState(B, from, to); setVersion(to); savePref(); render(); syncView(); if (curId) addLog({ kind: "note", title: `Betaflight ${from} → ${to}`, text: "Firmware version changed on the sheet; matching settings were carried over." }); return; }
   if (el.id === "name") { meta.name = el.value; return; }
   if (el.dataset.mode) { setMode(el.dataset.mode, +el.value); recompute(el.dataset.mode); refresh(); return; }
@@ -1900,7 +1949,7 @@ function drawIcon() {
 })();
 
 // ---------- start screen ----------
-const sheetSum = (x) => { const d = x.drone || {}; return [d.frame, motorStr(d), d.props, d.weight ? (/^\d+([.,]\d+)?$/.test(String(d.weight).trim()) ? String(d.weight).trim() + " g" : d.weight) : ""].filter((v) => v && String(v).trim()).join(" · "); };
+const sheetSum = (x) => { const d = x.drone || {}; return [d.frame, partStr(d.mbrand, motorStr(d)), partStr(d.pbrand, d.props), d.weight ? (/^\d+([.,]\d+)?$/.test(String(d.weight).trim()) ? String(d.weight).trim() + " g" : d.weight) : ""].filter((v) => v && String(v).trim()).join(" · "); };
 const okPhoto = (p) => p && /^data:image\/(jpeg|png|webp);base64,/.test(p);
 let homeAll = [];
 async function renderHome() {
@@ -1916,7 +1965,7 @@ function drawHome() {
   const clsList = [...new Set(homeAll.map((x) => (x.drone || {}).cls).filter(Boolean))];
   if (homeCls && !clsList.includes(homeCls)) homeCls = "";
   $("#hChips").innerHTML = clsList.length ? [`<button data-cls="" class="${homeCls ? "" : "on"}">All</button>`].concat(clsList.map((c) => `<button data-cls="${esc(c)}" class="${c === homeCls ? "on" : ""}">${esc(c)}</button>`)).join("") : "";
-  let list = homeAll.filter((x) => (!homeCls || (x.drone || {}).cls === homeCls) && (!q || [x.name, x.tune, sheetSum(x), (x.drone || {}).notes, (x.drone || {}).elec, (x.drone || {}).rx, (x.drone || {}).cls, (x.log || []).map((e) => e.title + " " + (e.text || "")).join(" ")].join(" ").toLowerCase().includes(q)));
+  let list = homeAll.filter((x) => (!homeCls || (x.drone || {}).cls === homeCls) && (!q || [x.name, x.tune, sheetSum(x), Object.values(x.drone || {}).filter((v) => typeof v === "string" && !v.startsWith("data:")).join(" "), (x.log || []).map((e) => e.title + " " + (e.text || "")).join(" ")].join(" ").toLowerCase().includes(q)));
   if ($("#hSort").value === "name") list = list.slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
   $("#hTitle").textContent = q ? "Search" : "Hangar";
   $("#hCount").textContent = q ? `${list.length} found` : `${homeAll.length} ${homeAll.length === 1 ? "drone" : "drones"}`;
@@ -1947,7 +1996,7 @@ $("#goHome").onclick = () => goHome();
 $("#goHome").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHome(); } };
 renderHome();
 
-refreshVerSelect();
+refreshVerSelect(); buildBrandLists();
 render(); syncDrone(); applyMode();
 setTimeout(() => updateVersions(false).catch(() => {}), 1500);
 }
