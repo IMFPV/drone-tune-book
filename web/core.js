@@ -1,4 +1,4 @@
-// Drone Tune Book — core model (Betaflight 2025.12 / 2026.12, API 1.47+)
+// Drone DB — core model (Betaflight 2025.12 / 2026.12, API 1.47+)
 // Values are stored in firmware/CLI units; the UI converts for display.
 
 const F = Math.fround;
@@ -154,7 +154,7 @@ function fmtVal(k, v) {
 }
 function toCli(s, meta) {
   const out = [];
-  out.push("# Drone Tune Book" + (meta && meta.name ? " — " + meta.name : ""));
+  out.push("# Drone DB" + (meta && meta.name ? " — " + meta.name : ""));
   out.push("# Betaflight " + (meta && meta.version || "2026.12") + " — applies to the ACTIVE PID profile and rate profile");
   out.push("");
   out.push("# filters (global)");

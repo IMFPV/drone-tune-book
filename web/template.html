@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drone Tune Book</title>
-<meta name="claude:search" content="Drone Tune Book: a Betaflight-style PID, rates and filter settings sheet for remote FPV drone tuning. You set sliders, PID values, I-term relax, dynamic idle, angle, all filters and Actual rates with the same scales as the Betaflight App, then generate a ready-to-send screenshot image or CLI commands. Dark yellow-accented look like the Betaflight configurator, with blackbox log or diff import and a before/after view of changes.">
+<title>Drone DB</title>
+<meta name="claude:search" content="Drone DB: a database of your FPV drones with a logbook of tunes, logs and part swaps, plus a Betaflight-style PID, rates and filter settings sheet for remote FPV drone tuning. You set sliders, PID values, I-term relax, dynamic idle, angle, all filters and Actual rates with the same scales as the Betaflight App, then generate a ready-to-send screenshot image or CLI commands. Dark yellow-accented look like the Betaflight configurator, with blackbox log or diff import and a before/after view of changes.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -25,56 +25,55 @@ button,input,select{font:inherit;color:inherit}
 </head>
 <body class="home">
 <style>
-#home{display:none;min-height:100vh;padding:clamp(28px,6vh,64px) max(4vw,16px) 48px}
+#home{display:none;min-height:100vh}
 body.home #home{display:block}
-body.home .top,body.home #drone,body.home #tabs,body.home #baseInfo,body.home main,body.home .bar{display:none}
-body.home{padding-bottom:0}
-.hwrap{max-width:880px;margin:0 auto;display:grid;gap:26px}
-.hhead{display:flex;align-items:center;gap:18px}
-.hhead img{width:76px;height:76px;border-radius:18px;flex:none}
-.hhead h1{margin:0;font-size:clamp(30px,5vw,42px);line-height:1.05;font-weight:800;letter-spacing:-.01em}
-.hhead h1 small{font-size:14px;color:var(--dim);font-weight:600;margin-left:6px}
-.hhead p{margin:6px 0 0;color:var(--dim);font-size:15px}
-#hFind{width:100%;height:52px;border:1px solid var(--line);border-radius:12px;background:var(--box);padding:0 16px;font-size:17px;color:var(--ink)}
-.hnew{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
-.hcard{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:20px 22px;border-radius:14px;border:1px solid var(--line);background:var(--box);cursor:pointer;min-height:108px}
-.hcard:hover,.hcard:focus-visible{border-color:var(--y);outline:none}
-.hcard b{font-size:19px}.hcard span{color:var(--dim);font-size:14px}
-.hcard.pri{background:var(--y);border-color:var(--y);color:#111}.hcard.pri span{color:#3b3000}
-.hrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.hrow h2{margin:0;font-size:16px}
-.hlink{background:none;border:0;color:var(--yd);font-weight:600;cursor:pointer;padding:8px 0}
-.hlist{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
-.hit{display:flex;flex-direction:column;padding:0;border-radius:14px;border:1px solid var(--line);background:var(--box);cursor:pointer;text-align:left;width:100%;overflow:hidden}
+body.home .top,body.home #drone,body.home #dpage,body.home #tabs,body.home #baseInfo,body.home main,body.home .bar,body.home .src{display:none!important}
+body.dpage #drone,body.dpage #tabs,body.dpage #baseInfo,body.dpage main,body.dpage .bar,body.dpage .src{display:none!important}
+body:not(.dpage) #dpage{display:none}
+body.home,body.dpage{padding-bottom:0}
+.hbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px max(3vw,16px);border-bottom:1px solid var(--line);background:var(--box)}
+.hb{display:flex;align-items:center;gap:10px}.hb img{width:34px;height:34px;border-radius:8px}.hb span{font-size:19px;font-weight:800}
+#hFind{flex:1;min-width:200px;max-width:520px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--box2);padding:0 14px;font-size:16px;color:var(--ink)}
+.hbr{display:flex;gap:8px;align-items:center;margin-left:auto}
+.hmain{max-width:1240px;margin:0 auto;padding:22px max(3vw,16px) 40px;display:grid;gap:18px}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}.hrow h1{margin:0;font-size:28px;font-weight:800}.hcount{color:var(--dim);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{height:32px;padding:0 14px;border-radius:16px;border:1px solid var(--line);background:none;color:var(--ink);font-size:13px;font-weight:500;cursor:pointer}.chips button.on{background:var(--y);border-color:var(--y);color:#111;font-weight:700}
+.hsort{margin-left:auto;color:var(--dim);font-size:13px;display:flex;gap:6px;align-items:center}.hsort select{height:32px;border:1px solid var(--line);border-radius:8px;background:var(--box2);padding:0 6px;font-size:13px}
+.hlist{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.hit{display:flex;flex-direction:column;padding:0;border-radius:14px;border:1px solid var(--line);background:var(--box);cursor:pointer;text-align:left;width:100%;overflow:hidden;color:var(--ink)}
 .hit:hover,.hit:focus-visible{border-color:var(--y);outline:none}
-.hit img,.hit .ph0{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:linear-gradient(135deg,var(--box2),var(--line))}
+.hit img,.hit .ph0{width:100%;aspect-ratio:2/1;object-fit:cover;display:block;background:linear-gradient(135deg,var(--box2),var(--line))}
 .hit .ph0{display:grid;place-items:center;font-size:44px;font-weight:800;color:var(--dim)}
-.hit div{padding:10px 14px 12px;min-width:0}.hit b{font-size:17px}.hit small{display:block;color:var(--dim);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.hit .vtune{margin-left:6px;vertical-align:1px}
+.hit .hb2{padding:12px 16px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}.hit b{font-size:18px}
+.hit .sp{color:var(--dim);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hit .ft{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--dim)}.hit .ft .tc{padding:2px 8px;border-radius:6px;border:1px solid var(--line);color:var(--ink)}.hit .ft .ag{margin-left:auto}
+.ctag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--chg);color:var(--yd);vertical-align:2px}.ctag:empty{display:none}
+.hadd{border:2px dashed var(--line);border-radius:14px;background:none;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:600;cursor:pointer;min-height:220px}
+.hadd i{font-style:normal;font-size:34px;color:var(--y);line-height:1}.hadd small{font-weight:400;font-size:13px}.hadd:hover{border-color:var(--y)}
+.hmain.drop{outline:2px dashed var(--y);outline-offset:-6px;border-radius:14px}
 .hempty{color:var(--dim);font-size:14px;padding:18px;border:1px dashed var(--line);border-radius:12px;text-align:center}
-.hfoot{color:var(--dim);font-size:12px;text-align:center}.hfoot a{color:var(--dim)}
-.gear{width:40px;padding:0;display:grid;place-items:center}
-.sets{display:grid;gap:4px;min-width:min(520px,100%)}.srow{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.srow:last-child{border-bottom:0}
-.srow small{display:block;color:var(--dim);font-size:12.5px;font-weight:400;margin-top:2px}.srow select{height:38px;border:1px solid var(--line);border-radius:8px;background:var(--box2);padding:0 8px;font-size:14px}
-.vcur{font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--y);color:#111;margin-left:6px}
 .hlinks{display:flex;gap:18px;justify-content:center}.hlinks button{background:none;border:0;color:var(--dim);font-size:12.5px;cursor:pointer;text-decoration:underline;padding:6px}
+.hfoot{color:var(--dim);font-size:12px;text-align:center}.hfoot a{color:var(--dim)}
 .about{font-size:14px;line-height:1.5;max-width:680px}.about h3{font-size:14px;margin:16px 0 6px}.about ul{margin:0;padding-left:20px}.about li{margin:4px 0}.about .dim{color:var(--dim);font-size:12.5px}.about a{color:inherit}
-.hmode{display:flex;gap:10px;align-items:center;justify-content:center;font-size:12.5px;color:var(--dim)}.hmode .seg button{height:32px;font-size:12.5px}
+@media(max-width:640px){.hbr{width:100%}.hbr .btn{flex:1}.hbr .gear{flex:none}.hsort{margin-left:0}}
 </style>
-<section id="home" aria-label="Start">
-  <div class="hwrap">
-    <div class="hhead"><img src="/*LOGO*/" alt="IMFPV logo"><div><h1>Drone Tune Book<small>v1.3</small></h1><p id="hTag">Tuning sheets and reports for your drones.</p></div></div>
-    <input type="search" id="hFind" placeholder="Find a drone…" autocomplete="off" aria-label="Find a drone">
-    <div class="hnew">
-      <button class="hcard pri hobby-only" data-hnew="mine"><b>+ New drone</b><span>Add one of your drones and its tune</span></button>
-      <button class="hcard pri pro-only" data-hnew="mine"><b>+ My drone</b><span>New sheet for one of your drones</span></button>
-      <button class="hcard pro-only" data-hnew="client"><b>+ Client</b><span>New sheet for a client’s drone</span></button>
-      <button class="hcard" id="hImp"><b>Import log / diff</b><span>Start from a blackbox log or a CLI diff</span></button>
+<section id="home" aria-label="Hangar">
+  <header class="hbar">
+    <div class="hb"><img src="/*LOGO*/" alt="IMFPV logo"><span>Drone DB</span></div>
+    <input type="search" id="hFind" placeholder="Search drones, parts, tunes…" autocomplete="off" aria-label="Search drones">
+    <div class="hbr">
+      <button class="btn" id="hImp">Import log</button>
+      <button class="btn pri hobby-only" data-hnew="mine">+ New drone</button>
+      <button class="btn pri pro-only" data-hnew="mine">+ My drone</button>
+      <button class="btn pro-only" data-hnew="client">+ Client</button>
+      <button class="btn gear" id="hSet" title="Settings" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
-    <div class="hrow"><h2 id="hTitle">Your drones</h2><button class="hlink" id="hAll">Open database →</button></div>
+  </header>
+  <div class="hmain" id="hDrop">
+    <div class="hrow"><h1 id="hTitle">Hangar</h1><span class="hcount" id="hCount"></span><div class="chips" id="hChips"></div><label class="hsort">Sort <select id="hSort"><option value="upd">Last updated</option><option value="name">Name</option></select></label></div>
     <div class="hlist" id="gList"></div>
     <div class="hfoot" id="hWhere"></div>
-    <div class="hlinks"><button id="hSet">Settings</button><button id="hAbout">About, credits and license</button></div>
+    <div class="hlinks"><button id="hAll">Backup &amp; manage</button><button id="hAbout">About, credits and license</button></div>
   </div>
 </section>
 
@@ -108,14 +107,32 @@ body:not(.pro) .own{display:none}
 .src .stx{flex:1;min-width:200px}.src small{display:block;color:var(--dim);font-size:12px}.src .warn{color:#e5484d;font-weight:600}
 body.home .src{display:none}
 .drone{margin:12px max(3vw,12px) 0;border-left:4px solid var(--y);background:var(--box);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-.drone .dview{display:none;align-items:center;gap:14px}.drone:not(.editing) .dview{display:flex}.drone:not(.editing) .dedit{display:none}
-.vph{width:96px;height:68px;border-radius:10px;flex:none;overflow:hidden;background:linear-gradient(135deg,var(--box2),var(--line));display:grid;place-items:center}
-.vph img{width:100%;height:100%;object-fit:cover}.vph span{font-size:28px;font-weight:800;color:var(--dim)}
-.vt{flex:1;min-width:0}.vt b{font-size:20px}.vtune{margin-left:10px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--chg);color:var(--yd);vertical-align:3px}.vtune:empty{display:none}
-.vt small{display:block;color:var(--dim);font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ddone{display:flex;gap:12px;align-items:center;margin-top:12px}
-.drone:not(.editing) .dact{margin-top:12px}
-@media(max-width:600px){.vph{width:72px;height:54px}.vt b{font-size:17px}.drone .dview{flex-wrap:wrap}#bEdit{width:100%}}
+.crumb{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--dim);min-width:0}.crumb button{background:none;border:0;color:var(--dim);font:inherit;font-weight:600;cursor:pointer;padding:4px}.crumb b{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--dim)}
+#dpage{max-width:1240px;margin:0 auto;padding:0 max(3vw,16px) 40px}
+.dstrip{display:flex;align-items:center;gap:18px;padding:18px 0;border-bottom:1px solid var(--line)}
+.dph{width:120px;height:80px;border-radius:12px;flex:none;overflow:hidden;background:linear-gradient(135deg,var(--box2),var(--line));display:grid;place-items:center}.dph img{width:100%;height:100%;object-fit:cover}.dph span{font-size:30px;font-weight:800;color:var(--dim)}
+.dst{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.dsn{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dsn h1{margin:0;font-size:28px;font-weight:800}.dsum{color:var(--dim);font-size:14px}
+.dbody{display:flex;flex-wrap:wrap;gap:24px;padding-top:20px;align-items:flex-start}
+.lb{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.lbadd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--box)}.lbadd>span{font-size:13px;color:var(--dim);margin:0 6px}
+.lbl{display:flex;flex-direction:column;gap:14px}
+.le{display:flex;gap:14px}.le .ld{width:64px;flex:none;text-align:right;font-size:12.5px;color:var(--dim);padding-top:12px}
+.le .lr{position:relative;width:12px;flex:none}.le .lr i{position:absolute;top:13px;left:0;width:12px;height:12px;border-radius:6px}.le .lr s{position:absolute;left:5px;top:28px;bottom:-16px;width:2px;background:var(--line)}
+.le .lc{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--box);padding:10px 14px;display:flex;flex-direction:column;gap:5px}
+.le .lh{display:flex;align-items:center;gap:8px}.le .lh em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.06em}.le .lh b{font-size:15px}.le .lh .x{margin-left:auto;background:none;border:0;color:var(--dim);cursor:pointer;font-size:12px;padding:4px 6px}
+.le .lt{font-size:13px;color:var(--dim);line-height:1.45;white-space:pre-line}.le .lbtn{display:flex;gap:8px;flex-wrap:wrap}.le .lbtn .btn{height:30px;font-size:12px}
+.lempty{color:var(--dim);font-size:14px;padding:18px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+.lbside{flex:1 1 300px;max-width:100%;display:flex;flex-direction:column;gap:14px}
+.ctune{border:1px solid var(--y);border-radius:14px;background:var(--box);padding:14px;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+.ctn{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.ctn b{font-size:20px}.ctn span{color:var(--dim);font-size:12px}
+.ctr{display:flex;justify-content:space-between;gap:10px}.ctr span:first-child{color:var(--dim)}
+.ctsrc{font-size:12px;color:var(--was)}.ctsrc:empty{display:none}
+.ctb{display:flex;gap:8px}.ctb .btn{flex:1}
+.stats{border:1px solid var(--line);border-radius:14px;background:var(--box);padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}.stats b{display:block;font-size:22px}.stats span{font-size:12px;color:var(--dim)}
+.lshow{border:1px solid var(--line);border-radius:14px;background:var(--box);padding:14px;display:flex;flex-direction:column;gap:8px;font-size:13px}.lshow label{display:flex;gap:8px;align-items:center}
+.shead{display:flex;align-items:center;gap:14px}.sht{display:flex;flex-direction:column}.sht b{font-size:18px}
+@media(max-width:860px){.lbside{order:-1;flex-basis:100%}.stats,.lshow{display:none!important}.dstrip{flex-wrap:wrap}.dph{width:88px;height:62px}.dsn h1{font-size:22px}#pEdit{width:100%}.le .ld{width:44px;font-size:11.5px}}
 .ph{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ph img{width:120px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.dg .dphoto{grid-row:span 2}
 .card .it img{width:64px;height:48px;object-fit:cover;border-radius:6px;flex:none;background:none}
 .dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,44%),1fr));gap:10px;margin-top:10px}.dg .dn{grid-column:1/-1}
@@ -123,45 +140,51 @@ input.t{height:36px;border:1px solid var(--line);border-radius:7px;background:va
 .base i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--chg);border:1px solid var(--y);vertical-align:-1px;margin-right:4px}
 </style>
 <header class="top">
-  <div class="brand" id="goHome" role="button" tabindex="0" title="Back to start" style="cursor:pointer"><img class="mark" id="logoImg" src="/*LOGO*/" width="30" height="30" alt="IMFPV logo"><span>Drone Tune Book</span><small style="color:var(--dim);font-size:12px">v1.3</small></div>
-  <input type="search" id="qFind" class="qf" placeholder="Search your drones…" autocomplete="off" aria-label="Search">
-  <button class="btn" id="bLoad">My drones</button>
+  <div class="brand" id="goHome" role="button" tabindex="0" title="Back to start" style="cursor:pointer"><img class="mark" id="logoImg" src="/*LOGO*/" width="30" height="30" alt="IMFPV logo"><span>Drone DB</span></div><nav class="crumb" id="crumb" aria-label="Where you are"></nav>
+  <input type="search" id="qFind" class="qf" placeholder="Search drones…" autocomplete="off" aria-label="Search">
+  <button class="btn" id="bLoad">Hangar</button>
   <div class="set"><button class="btn gear" id="bSet" title="Settings" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
   <button class="btn pri" id="bDock" hidden>Add to Dock</button>
 </header>
-<section class="drone editing" id="drone" aria-label="Drone">
-<div class="dview" id="dView">
-  <div class="vph" id="vPh"><img id="vImg" hidden alt=""><span id="vIni"></span></div>
-  <div class="vt"><div><b id="vName"></b><span class="vtune" id="vTune"></span></div><small id="vSum"></small></div>
-  <button class="btn" id="bEdit">Edit details</button>
-</div>
-<div class="dedit">
-<div class="dtop pro-only"><span class="seg" id="own" role="group" aria-label="Whose drone"><button data-o="mine">My drone</button><button data-o="client">Client</button></span></div>
-<div class="dg">
-<label class="f"><span id="nameLbl">Frame</span><input class="t" type="text" id="name" placeholder="e.g. AOS 10UL" autocomplete="off"></label>
-<label class="f pro-only"><span>Tune</span><input class="t" type="text" id="tune" placeholder="e.g. Freestyle v2" autocomplete="off"></label>
-<label class="f"><span>Electronics (FC / ESC)</span><input class="t" data-d="elec" placeholder="e.g. F405 stack, 55A ESC" autocomplete="off"></label>
-<label class="f"><span>Receiver</span><select class="s" data-d="rx"><option value="">—</option><option>ELRS</option><option>TBS Crossfire</option><option>TBS Tracer</option><option>Other</option></select></label>
-<div class="f"><span>Motors</span><div class="mot"><input class="t" data-d="msize" placeholder="size, e.g. 2207" aria-label="Motor size" autocomplete="off"><input class="t" data-d="kv" inputmode="numeric" placeholder="KV, e.g. 1950" aria-label="Motor KV" autocomplete="off"></div></div>
-<label class="f"><span>Dry weight (g)</span><input class="t" data-d="weight" inputmode="numeric" placeholder="e.g. 420" autocomplete="off"></label>
-<label class="f"><span>Props</span><input class="t" data-d="props" placeholder="e.g. 5.1 x 4.3 tri-blade" autocomplete="off"></label>
-<label class="f"><span>Battery</span><input class="t" data-d="batt" placeholder="e.g. 6S 1100 mAh" autocomplete="off"></label>
-<label class="f"><span>Video</span><input class="t" data-d="video" placeholder="e.g. DJI O4 Pro" autocomplete="off"></label>
-<div class="f dphoto"><span>Photo</span><div class="ph"><img id="dImg" hidden alt="Drone photo"><label class="btn" id="dAdd">Add photo<input type="file" id="dFile" accept="image/*" hidden></label><button class="btn" id="dDel" hidden>Remove</button></div></div>
-<label class="f dn"><span>Notes</span><input class="t" data-d="notes" placeholder="anything else worth knowing" autocomplete="off"></label>
-</div>
-<div class="ddone"><button class="btn pri" id="bDone">Done</button><span class="msg">Saved automatically as you type.</span></div>
-</div>
-<div class="dact">
-  <button class="btn" id="bImport">Load from log / diff</button>
-  <button class="btn" id="bDiff">Export diff</button>
-  <button class="btn hobby-only" id="bVers">Tune versions</button>
-  <button class="btn pro-only" id="bHist">History</button>
-  <button class="btn pro-only" id="bBase">Set as baseline</button>
-  <span class="msg" id="saveMsg"></span>
-  <span style="flex:1"></span>
-  <button class="btn" id="bNew">New drone</button>
-</div>
+<section id="dpage" aria-label="Drone">
+  <div class="dstrip">
+    <div class="dph"><img id="pImg" hidden alt=""><span id="pIni"></span></div>
+    <div class="dst"><div class="dsn"><h1 id="pName"></h1><span class="ctag" id="pCls"></span><span class="own pro-only" id="pOwn"></span></div><span class="dsum" id="pSum"></span></div>
+    <button class="btn" id="pEdit">Edit drone</button>
+  </div>
+  <div class="dbody">
+    <div class="lb">
+      <div class="lbadd"><span>Add to the logbook</span><button class="btn pri" id="aTune">Tune change</button><button class="btn" id="aLog">Blackbox log</button><button class="btn" data-add="parts">Part swap</button><button class="btn" data-add="note">Note</button><button class="btn" data-add="repair">Crash / repair</button></div>
+      <div class="lbl" id="lbList"></div>
+    </div>
+    <aside class="lbside">
+      <section class="ctune">
+        <span class="lk">CURRENT TUNE</span>
+        <div class="ctn"><b id="cName"></b><span id="cVer"></span></div>
+        <div class="ctr"><span>Roll P / I / D</span><span id="cPid"></span></div>
+        <div class="ctr"><span>Rates</span><span id="cRates"></span></div>
+        <div class="ctr"><span>Filters</span><span id="cFilt"></span></div>
+        <div class="ctsrc" id="cSrc"></div>
+        <button class="btn pri" id="cOpen">Open tune sheet</button>
+        <div class="ctb"><button class="btn" id="cShot">Screenshot</button><button class="btn" id="cDiff">Export diff</button></div>
+        <span class="msg" id="cMsg"></span>
+      </section>
+      <section class="stats"><div><b id="nVer">0</b><span>tune versions</span></div><div><b id="nLog">0</b><span>logs</span></div><div><b id="nEnt">0</b><span>entries</span></div></section>
+      <section class="lshow"><span class="lk">SHOW</span><label><input type="checkbox" data-lshow="tune" checked> Tune changes</label><label><input type="checkbox" data-lshow="log" checked> Logs</label><label><input type="checkbox" data-lshow="other" checked> Parts, notes and repairs</label></section>
+    </aside>
+  </div>
+</section>
+<section class="drone" id="drone" aria-label="Tune sheet">
+  <div class="shead"><button class="btn" id="bBack">← Back</button><div class="sht"><span class="lk">TUNE SHEET</span><b id="sTune"></b></div></div>
+  <div class="dact">
+    <button class="btn" id="bImport">Load from log / diff</button>
+    <button class="btn" id="bDiff">Export diff</button>
+    <button class="btn hobby-only" id="bVers">Tune versions</button>
+    <button class="btn pro-only" id="bHist">History</button>
+    <button class="btn pro-only" id="bBase">Set as baseline</button>
+    <span class="msg" id="saveMsg"></span>
+    <button class="btn" id="bNew" hidden>New drone</button>
+  </div>
 </section>
 <div class="src" id="srcInfo" hidden></div>
 <nav class="tabs" id="tabs"></nav>
@@ -248,6 +271,34 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
   <img id="sImg" alt="Preview of the setup screenshot">
 </div></div>
 
+<div class="dlg" id="dEdit"><div class="card">
+  <div class="acts"><h2 style="margin-right:auto" id="eTitle">Drone details</h2><button class="btn pri" id="bDone">Done</button></div>
+<div class="dtop pro-only"><span class="seg" id="own" role="group" aria-label="Whose drone"><button data-o="mine">My drone</button><button data-o="client">Client</button></span></div>
+<div class="dg">
+<label class="f"><span id="nameLbl">Frame</span><input class="t" type="text" id="name" placeholder="e.g. AOS 10UL" autocomplete="off"></label>
+<label class="f"><span>Class</span><select class="s" data-d="cls"><option value="">—</option><option>Whoop</option><option>Cinewhoop</option><option>Toothpick</option><option>3"</option><option>5"</option><option>7"</option><option>10"</option><option>Other</option></select></label>
+<label class="f pro-only"><span>Tune</span><input class="t" type="text" id="tune" placeholder="e.g. Freestyle v2" autocomplete="off"></label>
+<label class="f"><span>Electronics (FC / ESC)</span><input class="t" data-d="elec" placeholder="e.g. F405 stack, 55A ESC" autocomplete="off"></label>
+<label class="f"><span>Receiver</span><select class="s" data-d="rx"><option value="">—</option><option>ELRS</option><option>TBS Crossfire</option><option>TBS Tracer</option><option>Other</option></select></label>
+<div class="f"><span>Motors</span><div class="mot"><input class="t" data-d="msize" placeholder="size, e.g. 2207" aria-label="Motor size" autocomplete="off"><input class="t" data-d="kv" inputmode="numeric" placeholder="KV, e.g. 1950" aria-label="Motor KV" autocomplete="off"></div></div>
+<label class="f"><span>Dry weight (g)</span><input class="t" data-d="weight" inputmode="numeric" placeholder="e.g. 420" autocomplete="off"></label>
+<label class="f"><span>Props</span><input class="t" data-d="props" placeholder="e.g. 5.1 x 4.3 tri-blade" autocomplete="off"></label>
+<label class="f"><span>Battery</span><input class="t" data-d="batt" placeholder="e.g. 6S 1100 mAh" autocomplete="off"></label>
+<label class="f"><span>Video</span><input class="t" data-d="video" placeholder="e.g. DJI O4 Pro" autocomplete="off"></label>
+<div class="f dphoto"><span>Photo</span><div class="ph"><img id="dImg" hidden alt="Drone photo"><label class="btn" id="dAdd">Add photo<input type="file" id="dFile" accept="image/*" hidden></label><button class="btn" id="dDel" hidden>Remove</button></div></div>
+<label class="f dn"><span>Notes</span><input class="t" data-d="notes" placeholder="anything else worth knowing" autocomplete="off"></label>
+</div>
+  <div class="msg" style="margin-top:10px">Saved automatically as you type.</div>
+</div></div>
+<div class="dlg" id="dEntry"><div class="card">
+  <div class="acts"><h2 style="margin-right:auto" id="nTitle">New entry</h2><button class="btn" data-close>Cancel</button></div>
+  <div class="dg" style="grid-template-columns:1fr 160px">
+    <label class="f"><span>What</span><input class="t" id="nWhat" placeholder="e.g. Props: HQ 5.1 → Gemfan 51433" autocomplete="off"></label>
+    <label class="f"><span>Date</span><input class="t" type="date" id="nDate"></label>
+    <label class="f" style="grid-column:1/-1"><span>Details</span><textarea id="nText" rows="3" placeholder="optional" style="border:1px solid var(--line);border-radius:7px;background:var(--box2);padding:8px;font-size:16px;color:var(--ink);font-family:inherit;resize:vertical"></textarea></label>
+  </div>
+  <div class="acts" style="margin-top:12px"><button class="btn pri" id="nAdd">Add to logbook</button></div>
+</div></div>
 <div class="dlg" id="dSet"><div class="card">
   <div class="acts"><h2 style="margin-right:auto">Settings</h2><button class="btn" data-close>Close</button></div>
   <div class="sets">
@@ -265,9 +316,9 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
   <div class="list" id="vList"></div>
 </div></div>
 <div class="dlg" id="dAbout"><div class="card">
-  <div class="acts"><h2 style="margin-right:auto">About Drone Tune Book</h2><button class="btn" data-close>Close</button></div>
+  <div class="acts"><h2 style="margin-right:auto">About Drone DB</h2><button class="btn" data-close>Close</button></div>
   <div class="about">
-    <p><b>Drone Tune Book v1.3</b> by IMFPV. Copyright © 2026 IMFPV.</p>
+    <p><b>Drone DB v2.0</b> by IMFPV. Copyright © 2026 IMFPV.</p>
     <p>This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GNU General Public License</a> for details.</p>
     <p>Source code, downloads and changelog: <a href="https://github.com/IMFPV/drone-tune-book" target="_blank" rel="noopener">github.com/IMFPV/drone-tune-book</a></p>
     <h3>Credits</h3>
@@ -277,7 +328,7 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
       <li><b>Inter</b> font by Rasmus Andersson and the Inter Project Authors. SIL Open Font License 1.1.</li>
       <li>Desktop app built with <b>Electron</b> (MIT) and Chromium (see the license files included with the app).</li>
     </ul>
-    <p class="dim">Drone Tune Book is an independent tool. It is not affiliated with, endorsed by or supported by the Betaflight project. Betaflight is the name of the Betaflight project and is used here only to say which firmware versions the tool works with. The IMFPV name and logo belong to IMFPV and are not covered by the GPL.</p>
+    <p class="dim">Drone DB is an independent tool. It is not affiliated with, endorsed by or supported by the Betaflight project. Betaflight is the name of the Betaflight project and is used here only to say which firmware versions the tool works with. The IMFPV name and logo belong to IMFPV and are not covered by the GPL.</p>
     <p class="dim">Always check the values on your own drone before flying. You use this tool at your own risk.</p>
   </div>
 </div></div>
@@ -563,16 +614,71 @@ function tuneLabel() {
   const v = (meta.versions || []).find((x) => x.name === meta.tune);
   return v && JSON.stringify(v.S) !== JSON.stringify(S) ? meta.tune + " · edited" : meta.tune;
 }
-function syncView() {
-  const nm = (meta.name || "").trim();
-  $("#vName").textContent = nm || "New drone";
-  $("#vTune").textContent = tuneLabel();
-  $("#vSum").textContent = [droneSummary(), "BF " + meta.version].filter(Boolean).join(" · ");
-  const ph = meta.drone.photo || "";
-  $("#vImg").hidden = !ph; if (ph) $("#vImg").src = ph; else $("#vImg").removeAttribute("src");
-  $("#vIni").textContent = ph ? "" : (nm[0] || "?").toUpperCase();
+const LKIND = { tune: ["TUNE", "#ffbb00"], log: ["LOG", "#5cb3ff"], parts: ["PARTS", "#c084fc"], note: ["NOTE", "#a7a9ae"], repair: ["REPAIR", "#f97373"], build: ["BUILD", "#4ade80"] };
+const KLAB = { p: "P", i: "I", d: "D", d_max: "D Max", f: "FF" };
+function keyLabel(k) {
+  let m = k.match(/^(p|i|d|d_max|f)_(roll|pitch|yaw)$/); if (m) return m[2][0].toUpperCase() + m[2].slice(1) + " " + KLAB[m[1]];
+  m = k.match(/^(roll|pitch|yaw)_(rc_rate|srate|expo)$/); if (m) return m[1][0].toUpperCase() + m[1].slice(1) + " " + ({ rc_rate: "center rate", srate: "max rate", expo: "expo" })[m[2]];
+  const sl = { simplified_master_multiplier: "Master slider", simplified_d_gain: "Damping slider", simplified_pi_gain: "Tracking slider", simplified_feedforward_gain: "Stick response slider", simplified_dmax_gain: "Dynamic damping slider", simplified_i_gain: "Drift-wobble slider", simplified_pitch_d_gain: "Pitch damping slider", simplified_pitch_pi_gain: "Pitch tracking slider", simplified_gyro_filter_multiplier: "Gyro filter slider", simplified_dterm_filter_multiplier: "D-term filter slider" };
+  return sl[k] || k;
 }
-const setEditing = (on) => $("#drone").classList.toggle("editing", on);
+function changeList(a, b, max = 5) {
+  if (!a || !b) return { n: 0, text: "" };
+  const ks = Object.keys(b).filter((k) => String(a[k]) !== String(b[k]) && !/^simplified_.*_mode$|^simplified_pids_mode$/.test(k) || (k === "simplified_pids_mode" && String(a[k]) !== String(b[k])));
+  const prio = (k) => (/^simplified_/.test(k) ? 0 : /^(p|i|d|d_max|f)_/.test(k) ? 1 : 2);
+  ks.sort((x, y) => prio(x) - prio(y));
+  const shown = ks.slice(0, max).map((k) => `${keyLabel(k)} ${fmtVal(k, a[k])} → ${fmtVal(k, b[k])}`);
+  return { n: ks.length, text: shown.join(", ") + (ks.length > max ? ` and ${ks.length - max} more` : "") };
+}
+function addLog(e) { meta.log = meta.log || []; meta.log.push(Object.assign({ id: "e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: Date.now() }, e)); renderLog(); scheduleSave(); }
+const dayLabel = (ts) => { const d = new Date(ts), n = new Date(), y = new Date(n - 864e5); if (d.toDateString() === n.toDateString()) return "Today"; if (d.toDateString() === y.toDateString()) return "Yesterday"; return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: d.getFullYear() === n.getFullYear() ? undefined : "2-digit" }); };
+function renderLog() {
+  const L = (meta.log || []).slice().sort((a, b) => b.at - a.at);
+  const show = {}; document.querySelectorAll("[data-lshow]").forEach((c) => (show[c.dataset.lshow] = c.checked));
+  const vis = L.filter((e) => (e.kind === "tune" ? show.tune : e.kind === "log" ? show.log : show.other));
+  $("#lbList").innerHTML = vis.length ? vis.map((e, j) => {
+    const [lab, col] = LKIND[e.kind] || LKIND.note;
+    const btn = e.kind === "tune" && e.ver && (meta.versions || []).some((v) => v.name === e.ver) ? `<div class="lbtn"><button class="btn" data-lver="${esc(e.ver)}">Load this version</button></div>` : "";
+    return `<div class="le"><span class="ld">${esc(dayLabel(e.at))}</span><div class="lr"><i style="background:${col}"></i>${j < vis.length - 1 ? "<s></s>" : ""}</div><div class="lc"><div class="lh"><em style="color:${col}">${lab}</em><b>${esc(e.title || "")}</b><button class="x" data-ldel="${esc(e.id)}" aria-label="Delete entry">Delete</button></div>${e.text ? `<span class="lt">${esc(e.text)}</span>` : ""}${btn}</div></div>`;
+  }).join("") : `<div class="lempty">${L.length ? "Nothing to show with these filters." : "No entries yet. Tune changes, imported logs and the notes you add will appear here."}</div>`;
+  $("#nVer").textContent = (meta.versions || []).length;
+  $("#nLog").textContent = L.filter((e) => e.kind === "log").length;
+  $("#nEnt").textContent = L.length;
+}
+function syncView() {
+  const nm = (meta.name || "").trim(), ph = meta.drone.photo || "";
+  $("#pName").textContent = nm || "New drone";
+  $("#pCls").textContent = meta.drone.cls || "";
+  $("#pOwn").textContent = meta.owner === "client" ? "CLIENT" : "MY DRONE";
+  $("#pSum").textContent = droneSummary() || "No details yet: press Edit drone.";
+  $("#pImg").hidden = !ph; if (ph) $("#pImg").src = ph; else $("#pImg").removeAttribute("src");
+  $("#pIni").textContent = ph ? "" : (nm[0] || "?").toUpperCase();
+  $("#cName").textContent = tuneLabel() || (meta.source ? "From " + (meta.source.kind === "log" ? "log" : "diff") : "Default tune");
+  $("#cVer").textContent = "BF " + meta.version;
+  $("#cPid").textContent = `${S.p_roll} / ${S.i_roll} / ${S.d_roll}`;
+  $("#cRates").textContent = S.rates_type === 3 ? `Actual ${S.roll_rc_rate * 10} · ${S.roll_srate * 10}` : (LOOKUPS.rates_type[S.rates_type] || "") + ` ${S.roll_rc_rate / 100} · ${S.roll_srate / 100}`;
+  $("#cFilt").textContent = `sliders ${(S.simplified_gyro_filter ? (S.simplified_gyro_filter_multiplier / 100).toFixed(2) : "off")} / ${(S.simplified_dterm_filter ? (S.simplified_dterm_filter_multiplier / 100).toFixed(2) : "off")}`;
+  $("#cSrc").textContent = meta.source ? (meta.source.kind === "log" ? "Values from log " : "Values from diff ") + [meta.source.file, (meta.source.detail || "").split(" · ").slice(0, 2).join(" · ")].filter(Boolean).join(" · ") : "";
+  $("#sTune").textContent = (nm || "New drone") + (tuneLabel() ? " · " + tuneLabel() : "");
+  $("#bBack").textContent = "← " + (nm || "Drone");
+  const cr = $("#crumb");
+  if (document.body.classList.contains("dpage")) cr.innerHTML = `<button data-go="home">Hangar</button><span>/</span><b>${esc(nm || "New drone")}</b>`;
+  else cr.innerHTML = `<button data-go="home">Hangar</button><span>/</span><button data-go="drone">${esc(nm || "New drone")}</button><span>/</span><b>Tune sheet</b>`;
+  renderLog();
+}
+let sheetSnap = null;
+function afterImport() { if (document.body.classList.contains("home") || document.body.classList.contains("dpage")) { sheetSnap = null; goDrone(); } else sheetSnap = clone(S); }
+const setEditing = (on) => { if (on) { open("#dEdit"); setTimeout(() => $("#name").focus(), 40); } else $("#dEdit").classList.remove("open"); };
+function goDrone() {
+  if (!document.body.classList.contains("dpage") && sheetSnap) {
+    const c = changeList(sheetSnap, S);
+    if (c.n) addLog({ kind: "tune", title: meta.tune ? meta.tune + " · edited" : "Tune changed", text: `${c.n} ${c.n === 1 ? "value" : "values"}: ${c.text}`, ver: "" });
+  }
+  sheetSnap = null;
+  document.body.classList.remove("home"); document.body.classList.add("dpage"); syncView(); window.scrollTo(0, 0);
+}
+function goSheet() { sheetSnap = clone(S); document.body.classList.remove("home", "dpage"); syncView(); window.scrollTo(0, 0); }
+const goEdit = goDrone;
 function syncOwner() {
   document.querySelectorAll("#own button").forEach((b) => b.classList.toggle("on", b.dataset.o === meta.owner));
   const cl = meta.mode === "pro" && meta.owner === "client";
@@ -584,10 +690,9 @@ function applyMode() {
   const pro = meta.mode === "pro";
   document.body.classList.toggle("pro", pro);
   document.querySelectorAll("#mode button").forEach((b) => b.classList.toggle("on", b.dataset.m === meta.mode));
-  $("#bLoad").textContent = pro ? "Database" : "My drones";
+  $("#bLoad").textContent = pro ? "Database" : "Hangar";
   $("#qFind").placeholder = pro ? "Search drones and clients…" : "Search your drones…";
   $("#hFind").placeholder = pro ? "Find a drone or client…" : "Find a drone…";
-  $("#hTag").textContent = pro ? "Tuning sheets, history and reports for your drones and your clients’ drones." : "Your drones, their setup and their tune, ready to share.";
   $("#modeTip").textContent = pro ? "Clients, before → after, tune history and reports." : "For your own drones: simple sheets and tune versions.";
   if (!pro) { const o = $("#lOwn [data-f=all]"); if (o) o.click && document.querySelectorAll("#lOwn button").forEach((x) => x.classList.toggle("on", x === o)); }
   syncOwner();
@@ -676,7 +781,7 @@ const open = (id) => $(id).classList.add("open");
 
 // ---------- base / new ----------
 $("#bBase").onclick = () => { B = clone(S); const d = new Date(); meta.baseLabel = `baseline set at ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; refresh(); };
-$("#bNew").onclick = () => { $("#saveMsg").textContent = ""; meta.versions = []; setEditing(true); S = sheetDefaults(meta.version); B = bfDefaults(meta.version); meta.baseLabel = "Betaflight defaults"; meta.source = null; meta.name = ""; meta.tune = ""; meta.step = null; meta.drone = {}; syncDrone(); meta.owner = "mine"; syncOwner(); HIST = []; finalStep = null; curId = null; $("#name").value = ""; $("#tune").value = ""; refresh(); lastSig = sheetSig(); saveStatus(""); syncView(); };
+$("#bNew").onclick = () => { $("#saveMsg").textContent = ""; meta.versions = []; meta.log = []; sheetSnap = null; S = sheetDefaults(meta.version); B = bfDefaults(meta.version); meta.baseLabel = "Betaflight defaults"; meta.source = null; meta.name = ""; meta.tune = ""; meta.step = null; meta.drone = {}; syncDrone(); meta.owner = "mine"; syncOwner(); HIST = []; finalStep = null; curId = null; $("#name").value = ""; $("#tune").value = ""; refresh(); lastSig = sheetSig(); saveStatus(""); syncView(); };
 
 // ---------- import diff ----------
 $("#bImport").onclick = () => { $("#iMsg").textContent = ""; open("#dImp"); };
@@ -687,7 +792,8 @@ $("#iGo").onclick = () => {
   const r = parseDiff(txt, meta.version);
   S = r.state; B = clone(S); meta.baseLabel = "imported diff";
   meta.source = { kind: "diff", file: "", detail: `${r.count} values · PID profile ${r.pidProfile + 1}, rate profile ${r.rateProfile + 1}${v ? " · BF " + v : ""}`, at: Date.now(), S: clone(S), warn: v && !ok ? `Betaflight ${v} uses different names and defaults: check the values (shown with ${meta.version} defaults).` : "" };
-  render(); goEdit(); $("#dImp").classList.remove("open");
+  addLog({ kind: "log", title: "CLI diff imported", text: meta.source.detail + (meta.source.warn ? "\n" + meta.source.warn : "") });
+  render(); afterImport(); $("#dImp").classList.remove("open");
 };
 
 // ---------- import blackbox log ----------
@@ -713,7 +819,8 @@ $("#lGo").onclick = () => {
   if (craft && !meta.name) { meta.name = craft; $("#name").value = craft; }
   const ld = (h["Log start datetime"] || "").replace("T", " ").slice(0, 16);
   meta.source = { kind: "log", file: logName, detail: [logOffs.length > 1 ? `log ${i + 1} of ${logOffs.length}` : "", craft, ld && !ld.startsWith("0000") ? "flown " + ld : "", v ? "BF " + v : "", r.count + " values"].filter(Boolean).join(" · "), at: Date.now(), S: clone(S), warn: v && !ok ? `Betaflight ${v} uses different names and defaults: check the values (shown with ${meta.version} defaults).` : "" };
-  render(); goEdit(); $("#dImp").classList.remove("open"); $("#lFile").value = ""; $("#lPick").hidden = $("#lGo").hidden = true; $("#lInfo").textContent = "";
+  addLog({ kind: "log", title: logName || "Blackbox log", text: meta.source.detail + "\nThe tune was read from the log header." + (meta.source.warn ? "\n" + meta.source.warn : "") });
+  render(); afterImport(); $("#dImp").classList.remove("open"); $("#lFile").value = ""; $("#lPick").hidden = $("#lGo").hidden = true; $("#lInfo").textContent = "";
 };
 
 // ---------- tuning history ----------
@@ -741,7 +848,7 @@ $("#hList").onclick = async (e) => {
   if (f) { const n = +f.dataset.fin; finalStep = finalStep === n ? null : n; renderHist(); try { await saveSheet(); $("#hMsg").textContent = finalStep ? `Step ${n} marked as the final tune.` : "Final tune unmarked."; } catch (err) {} }
 };
 function changelog() {
-  const L = [`Drone Tune Book · Tuning report — ${meta.mode === "pro" ? ownerLabel(meta.owner) + ": " : ""}${meta.name || "Untitled"}${meta.tune ? " — " + meta.tune : ""}`, `Betaflight ${meta.version}`];
+  const L = [`Drone DB · Tuning report — ${meta.mode === "pro" ? ownerLabel(meta.owner) + ": " : ""}${meta.name || "Untitled"}${meta.tune ? " — " + meta.tune : ""}`, `Betaflight ${meta.version}`];
   for (const [k, l] of DRONE) if (droneVal(k)) L.push(`${l}: ${droneVal(k)}`);
   L.push("");
   for (const s of HIST) { L.push(`Step ${s.n}${finalStep === s.n ? " (FINAL)" : ""} — ${fmtDate(s.at)}${s.note ? " — " + s.note : ""}`); for (const [k, a, b] of s.changes) L.push(`  ${k}: ${a} → ${b}`); L.push(""); }
@@ -796,11 +903,11 @@ let curId = null, HIST = [], finalStep = null;
 async function saveSheet() {
   const name = meta.name.trim() || "Untitled";
   curId = curId || "s" + Date.now().toString(36);
-  return putSheet({ id: curId, owner: meta.owner, name, tune: meta.tune, drone: meta.drone, version: meta.version, saved: Date.now(), S, B, baseLabel: meta.baseLabel, source: meta.source || null, history: HIST, finalStep, versions: meta.versions || [] });
+  return putSheet({ id: curId, owner: meta.owner, name, tune: meta.tune, drone: meta.drone, version: meta.version, saved: Date.now(), S, B, baseLabel: meta.baseLabel, source: meta.source || null, history: HIST, finalStep, versions: meta.versions || [], log: meta.log || [] });
 }
 // autosave: a short pause after each change, one write at a time, only when something changed
 let lastSig = "", saveTimer = null, saving = false, saveAgain = false;
-const sheetSig = () => JSON.stringify([meta.owner, meta.name.trim(), meta.tune, meta.drone, meta.version, S, B, meta.baseLabel, meta.source || null, HIST, finalStep, meta.versions || []]);
+const sheetSig = () => JSON.stringify([meta.owner, meta.name.trim(), meta.tune, meta.drone, meta.version, S, B, meta.baseLabel, meta.source || null, HIST, finalStep, meta.versions || [], meta.log || []]);
 const saveStatus = (m) => { $("#saveMsg").textContent = m; };
 function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(autoSave, 700); }
 async function autoSave() {
@@ -813,7 +920,7 @@ async function autoSave() {
   catch (e) { saveStatus("Couldn't save: " + e.message); }
   saving = false; if (saveAgain) { saveAgain = false; scheduleSave(); }
 }
-function openSheet(x) { S = Object.assign(sheetDefaults(x.version), x.S); B = Object.assign(bfDefaults(x.version), x.B); meta.version = x.version; meta.name = x.name || (x.drone && x.drone.frame) || ""; meta.tune = x.tune || ""; meta.drone = Object.assign({}, x.drone || {}); { const d = meta.drone, m = String(d.motors || "").trim().match(/^(.*?)\s*(\d{3,5})\s*kv$/i); if (d.motors && !d.msize && !d.kv) { if (m) { d.msize = m[1]; d.kv = m[2]; } else d.msize = d.motors; delete d.motors; } } syncDrone(); meta.owner = x.owner || "client"; syncOwner(); meta.step = null; HIST = x.history || []; finalStep = x.finalStep ?? null; meta.baseLabel = x.baseLabel || "saved baseline"; meta.source = x.source || null; meta.versions = x.versions || []; curId = x.id; $("#name").value = meta.name; $("#tune").value = meta.tune; render(); syncView(); lastSig = sheetSig(); saveStatus(""); setEditing(false); $("#dLoad").classList.remove("open"); goEdit(); }
+function openSheet(x) { S = Object.assign(sheetDefaults(x.version), x.S); B = Object.assign(bfDefaults(x.version), x.B); meta.version = x.version; meta.name = x.name || (x.drone && x.drone.frame) || ""; meta.tune = x.tune || ""; meta.drone = Object.assign({}, x.drone || {}); { const d = meta.drone, m = String(d.motors || "").trim().match(/^(.*?)\s*(\d{3,5})\s*kv$/i); if (d.motors && !d.msize && !d.kv) { if (m) { d.msize = m[1]; d.kv = m[2]; } else d.msize = d.motors; delete d.motors; } } syncDrone(); meta.owner = x.owner || "client"; syncOwner(); meta.step = null; HIST = x.history || []; finalStep = x.finalStep ?? null; meta.baseLabel = x.baseLabel || "saved baseline"; meta.source = x.source || null; meta.versions = x.versions || []; meta.log = x.log || []; curId = x.id; $("#name").value = meta.name; $("#tune").value = meta.tune; render(); syncView(); lastSig = sheetSig(); saveStatus(""); setEditing(false); $("#dLoad").classList.remove("open"); sheetSnap = null; goDrone(); }
 async function showList(q = "") {
   $("#lMsg").textContent = "Loading…"; $("#lList").innerHTML = ""; $("#lFind").value = q; if (!$("#dLoad").classList.contains("open")) $("#lIo").textContent = ""; open("#dLoad");
   let all = []; try { all = await listSheets(); } catch (e) { $("#lMsg").textContent = "Couldn't read the saved sheets."; return; }
@@ -853,7 +960,7 @@ $("#lImp").onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
   try {
     const j = JSON.parse(await f.text()); const list = Array.isArray(j) ? j : j.sheets;
-    if (!Array.isArray(list)) throw new Error("not a Drone Tune Book export");
+    if (!Array.isArray(list)) throw new Error("not a Drone DB or Drone DB export");
     let n = 0; for (const x of list) { if (x && x.id && x.S && x.B) { await putSheet(x); n++; } }
     $("#lIo").textContent = `Imported ${n} ${n === 1 ? "sheet" : "sheets"}.`; e.target.value = ""; showList();
   } catch (err) { $("#lIo").textContent = "Couldn't import this file: " + err.message; }
@@ -866,7 +973,7 @@ function cliText() {
   const keys = [...MASTER_KEYS, ...PID_PROFILE_KEYS, ...RATE_PROFILE_KEYS];
   if (!only) return toCli(S, meta);
   const ch = keys.filter((k) => String(S[k]) !== String(B[k]));
-  const head = `# Drone Tune Book${meta.name ? " — " + meta.name : ""}\n# Betaflight ${meta.version} — only changes vs: ${meta.baseLabel}\n`;
+  const head = `# Drone DB${meta.name ? " — " + meta.name : ""}\n# Betaflight ${meta.version} — only changes vs: ${meta.baseLabel}\n`;
   if (!ch.length) return head + "# no changes";
   const sec = (title, ks) => { const l = ks.filter((k) => ch.includes(k)); return l.length ? `\n# ${title}\n` + l.map((k) => `set ${k} = ${fmtVal(k, S[k])}`).join("\n") + "\n" : ""; };
   return head + sec("filters (global)", MASTER_KEYS) + sec("PID profile", PID_PROFILE_KEYS) + sec("rate profile", RATE_PROFILE_KEYS) + "\nsave";
@@ -881,7 +988,7 @@ const fileName = (what) => `${(meta.name.trim() || "drone").replace(/[^\p{L}\p{N
 function diffText() {
   const D = bfDefaults(meta.version);
   const ch = (ks) => ks.filter((k) => String(S[k]) !== String(D[k]));
-  const L = [`# Drone Tune Book${meta.name ? " — " + meta.name : ""}`, `# Betaflight ${meta.version} — diff vs Betaflight defaults (PID, rates, filters)`];
+  const L = [`# Drone DB${meta.name ? " — " + meta.name : ""}`, `# Betaflight ${meta.version} — diff vs Betaflight defaults (PID, rates, filters)`];
   const ds = droneSummary(); if (ds) L.push("# " + ds);
   L.push(`# ${new Date().toLocaleString("en-GB")}`);
   const sec = (title, ks) => { const l = ch(ks); if (l.length) L.push("", "# " + title, ...l.map((k) => `set ${k} = ${fmtVal(k, S[k])}`)); };
@@ -891,8 +998,40 @@ function diffText() {
   return L.join("\n");
 }
 $("#aboutLink").onclick = (e) => { e.preventDefault(); $("#dSet").classList.remove("open"); open("#dAbout"); };
-$("#bEdit").onclick = () => { setEditing(true); setTimeout(() => $("#name").focus(), 30); };
-$("#bDone").onclick = () => { if (!meta.name.trim()) { saveStatus("Give it a frame name first."); $("#name").focus(); return; } autoSave(); setEditing(false); syncView(); };
+$("#pEdit").onclick = () => setEditing(true);
+$("#bDone").onclick = () => {
+  if (!meta.name.trim()) { $("#name").focus(); $("#name").placeholder = "Give it a frame name first"; return; }
+  if (!(meta.log || []).some((e) => e.kind === "build")) addLog({ kind: "build", title: "Added to Drone DB", text: droneSummary() });
+  setEditing(false); syncView(); autoSave();
+};
+$("#aTune").onclick = $("#cOpen").onclick = () => goSheet();
+$("#bBack").onclick = () => goDrone();
+$("#aLog").onclick = () => $("#bImport").click();
+$("#cShot").onclick = () => shot(["pid", "rates", "filter"], true, "sheet");
+$("#cDiff").onclick = async () => { try { $("#cMsg").textContent = await saveText(diffText(), fileName("diff")); } catch (e) { $("#cMsg").textContent = "Export cancelled or not allowed."; } setTimeout(() => ($("#cMsg").textContent = ""), 5000); };
+let entryKind = "note";
+document.querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => {
+  entryKind = b.dataset.add;
+  $("#nTitle").textContent = { parts: "Part swap", note: "Note", repair: "Crash / repair" }[entryKind];
+  $("#nWhat").placeholder = { parts: "e.g. Props: HQ 5.1 → Gemfan 51433", note: "e.g. Warm motors after a long climb", repair: "e.g. Broken arm, replaced front left" }[entryKind];
+  $("#nWhat").value = ""; $("#nText").value = ""; const d = new Date(); $("#nDate").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  open("#dEntry"); setTimeout(() => $("#nWhat").focus(), 40);
+}));
+$("#nAdd").onclick = () => {
+  const w = $("#nWhat").value.trim(); if (!w) { $("#nWhat").focus(); return; }
+  const dv = $("#nDate").value, now = new Date(); let at = Date.now();
+  if (dv) { const [y, m, dd] = dv.split("-").map(Number); const d = new Date(y, m - 1, dd, 12, 0); if (!isNaN(d) && d.toDateString() !== now.toDateString()) at = d.getTime(); }
+  meta.log = meta.log || []; meta.log.push({ id: "e" + Date.now().toString(36), at, kind: entryKind, title: w, text: $("#nText").value.trim() });
+  $("#dEntry").classList.remove("open"); renderLog(); scheduleSave();
+};
+$("#nWhat").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#nAdd").click(); });
+$("#lbList").onclick = (e) => {
+  const d = e.target.closest("[data-ldel]"), v = e.target.closest("[data-lver]");
+  if (d) { if (d.dataset.sure) { meta.log = (meta.log || []).filter((x) => x.id !== d.dataset.ldel); renderLog(); scheduleSave(); } else { d.dataset.sure = "1"; d.textContent = "Sure?"; } return; }
+  if (v) { const x = (meta.versions || []).find((z) => z.name === v.dataset.lver); if (x) { meta.version = x.version; S = Object.assign(sheetDefaults(x.version), clone(x.S)); B = clone(S); meta.tune = x.name; $("#tune").value = x.name; render(); addLog({ kind: "tune", title: `Back to "${x.name}"`, text: "Loaded a saved tune version.", ver: x.name }); syncView(); } }
+};
+document.querySelectorAll("[data-lshow]").forEach((c) => (c.onchange = renderLog));
+$("#crumb").onclick = (e) => { const b = e.target.closest("[data-go]"); if (!b) return; if (b.dataset.go === "home") goHome(); else goDrone(); };
 // ---------- tune versions (hobbyist) ----------
 function renderVers() {
   const L = meta.versions || [];
@@ -903,13 +1042,17 @@ $("#bVers").onclick = () => { $("#vMsg").textContent = meta.name.trim() ? "" : "
 $("#vAdd").onclick = () => {
   const n = $("#vNew").value.trim(); if (!n) { $("#vMsg").textContent = "Type a name for this version."; $("#vNew").focus(); return; }
   meta.versions = (meta.versions || []).filter((v) => v.name !== n);
+  const prev = sheetSnap || (meta.versions.length ? meta.versions[meta.versions.length - 1].S : null);
+  const c = changeList(prev, S);
   meta.versions.push({ name: n, at: Date.now(), version: meta.version, S: clone(S) });
+  addLog({ kind: "tune", title: `Saved version "${n}"`, text: c.n ? `${c.n} ${c.n === 1 ? "value" : "values"}: ${c.text}` : "Snapshot of the current tune.", ver: n });
+  if (sheetSnap) sheetSnap = clone(S);
   meta.tune = n; $("#tune").value = n; $("#vNew").value = ""; $("#vMsg").textContent = `Saved "${n}".`; renderVers(); syncView(); scheduleSave();
 };
 $("#vNew").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#vAdd").click(); });
 $("#vList").onclick = (e) => {
   const l = e.target.closest("[data-vload]"), d = e.target.closest("[data-vdel]"), L = meta.versions || [];
-  if (l) { const v = L[+l.dataset.vload]; meta.version = v.version; S = Object.assign(sheetDefaults(v.version), clone(v.S)); B = clone(S); meta.tune = v.name; $("#tune").value = v.name; meta.step = null; render(); syncView(); $("#vMsg").textContent = `Loaded "${v.name}".`; renderVers(); scheduleSave(); return; }
+  if (l) { const v = L[+l.dataset.vload]; meta.version = v.version; S = Object.assign(sheetDefaults(v.version), clone(v.S)); B = clone(S); meta.tune = v.name; $("#tune").value = v.name; meta.step = null; render(); if (sheetSnap) sheetSnap = clone(S); addLog({ kind: "tune", title: `Back to "${v.name}"`, text: "Loaded a saved tune version.", ver: v.name }); syncView(); $("#vMsg").textContent = `Loaded "${v.name}".`; renderVers(); scheduleSave(); return; }
   if (d) {
     if (d.dataset.sure) { const v = L.splice(+d.dataset.vdel, 1)[0]; if (v && v.name === meta.tune) { meta.tune = ""; $("#tune").value = ""; } renderVers(); syncView(); scheduleSave(); }
     else { d.dataset.sure = "1"; d.textContent = "Sure?"; }
@@ -963,26 +1106,43 @@ let homeAll = [];
 async function renderHome() {
   try { homeAll = await listSheets(); } catch (e) { homeAll = []; }
   homeAll.sort((a, b) => b.saved - a.saved);
-  $("#hWhere").textContent = db ? "Your sheets are saved in your Claude account, on Mac and iPhone." : window.imfpv ? "Your sheets are saved on this computer." : "Your sheets are saved in this browser.";
+  $("#hWhere").textContent = db ? "Your drones are saved in your Claude account, on Mac and iPhone." : window.imfpv ? "Your drones are saved on this computer." : "Your drones are saved in this browser.";
   drawHome();
 }
+let homeCls = "";
+const ago = (ts) => { const s = (Date.now() - ts) / 1000; if (s < 3600 * 20) return "today"; const d = Math.round(s / 86400); if (d < 2) return "yesterday"; if (d < 14) return d + " days ago"; if (d < 60) return Math.round(d / 7) + " weeks ago"; return Math.round(d / 30) + " months ago"; };
 function drawHome() {
   const q = $("#hFind").value.trim().toLowerCase();
-  const list = q ? homeAll.filter((x) => [x.name, x.tune, sheetSum(x), (x.drone || {}).notes, (x.drone || {}).elec, (x.drone || {}).rx].join(" ").toLowerCase().includes(q)) : (meta.mode === "pro" ? homeAll.slice(0, 6) : homeAll);
-  $("#hTitle").textContent = q ? `${list.length} found` : meta.mode === "pro" ? "Recent" : "Your drones";
+  const clsList = [...new Set(homeAll.map((x) => (x.drone || {}).cls).filter(Boolean))];
+  if (homeCls && !clsList.includes(homeCls)) homeCls = "";
+  $("#hChips").innerHTML = clsList.length ? [`<button data-cls="" class="${homeCls ? "" : "on"}">All</button>`].concat(clsList.map((c) => `<button data-cls="${esc(c)}" class="${c === homeCls ? "on" : ""}">${esc(c)}</button>`)).join("") : "";
+  let list = homeAll.filter((x) => (!homeCls || (x.drone || {}).cls === homeCls) && (!q || [x.name, x.tune, sheetSum(x), (x.drone || {}).notes, (x.drone || {}).elec, (x.drone || {}).rx, (x.drone || {}).cls, (x.log || []).map((e) => e.title + " " + (e.text || "")).join(" ")].join(" ").toLowerCase().includes(q)));
+  if ($("#hSort").value === "name") list = list.slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  $("#hTitle").textContent = q ? "Search" : "Hangar";
+  $("#hCount").textContent = q ? `${list.length} found` : `${homeAll.length} ${homeAll.length === 1 ? "drone" : "drones"}`;
   $("#hAll").hidden = !homeAll.length;
-  $("#hAll").textContent = meta.mode === "pro" ? "Open database →" : "Backup & manage →";
-  $("#gList").innerHTML = list.length ? list.map((x) => `<button class="hit" data-hopen="${esc(x.id)}">${okPhoto((x.drone || {}).photo) ? `<img src="${x.drone.photo}" alt="">` : `<span class="ph0">${esc(((x.name || "?").trim()[0] || "?").toUpperCase())}</span>`}<div><b>${esc(x.name)}</b>${x.tune ? `<span class="vtune">${esc(x.tune)}</span>` : ""}<span class="own">${(x.owner || "client") === "mine" ? "MY DRONE" : "CLIENT"}</span>${x.finalStep ? '<span class="fin">FINAL</span>' : ""}<small>${esc(sheetSum(x) || "No drone details yet")}</small><small>${x.history && x.history.length ? x.history.length + (x.history.length === 1 ? " step · " : " steps · ") : ""}${x.versions && x.versions.length ? x.versions.length + (x.versions.length === 1 ? " version · " : " versions · ") : ""}BF ${esc(x.version)} · ${esc(new Date(x.saved).toLocaleDateString("en-GB"))}</small></div></button>`).join("")
-    : `<div class="hempty">${q ? "Nothing matches “" + esc(q) + "”." : (meta.mode === "pro" ? "No drones yet. Start with “+ My drone” or “+ Client”." : "No drones yet. Start with “+ New drone”.")}</div>`;
+  $("#hAll").textContent = meta.mode === "pro" ? "Open database" : "Backup & manage";
+  const card = (x) => { const d = x.drone || {}; return `<button class="hit" data-hopen="${esc(x.id)}">${okPhoto(d.photo) ? `<img src="${d.photo}" alt="">` : `<span class="ph0">${esc(((x.name || "?").trim()[0] || "?").toUpperCase())}</span>`}<div class="hb2"><div><b>${esc(x.name)}</b> <span class="ctag">${esc(d.cls || "")}</span>${meta.mode === "pro" ? `<span class="own">${(x.owner || "client") === "mine" ? "MY DRONE" : "CLIENT"}</span>` : ""}</div><span class="sp">${esc(sheetSum(x) || "No details yet")}</span><div class="ft"><span class="tc">${x.tune ? "Tune: " + esc(x.tune) : (x.log || []).some((e) => e.kind === "tune" || e.kind === "log") ? "Tune saved" : "No tune yet"}</span>BF ${esc(x.version)}<span class="ag">${esc(ago(x.saved))}</span></div></div></button>`; };
+  $("#gList").innerHTML = (list.length ? list.map(card).join("") : q ? `<div class="hempty">Nothing matches “${esc(q)}”.</div>` : "") + (q ? "" : `<button class="hadd" data-hnew="mine"><i>+</i>Add a drone<small>or drop a blackbox log here</small></button>`);
 }
-function goEdit() { document.body.classList.remove("home"); window.scrollTo(0, 0); }
-async function goHome(q = "") { document.querySelectorAll(".dlg.open").forEach((d) => d.classList.remove("open")); await autoSave(); document.body.classList.add("home"); $("#hFind").value = q; window.scrollTo(0, 0); renderHome(); }
+$("#hChips").onclick = (e) => { const b = e.target.closest("[data-cls]"); if (b) { homeCls = b.dataset.cls; drawHome(); } };
+$("#hSort").onchange = drawHome;
+const newDrone = (owner) => { $("#bNew").click(); meta.owner = owner || "mine"; syncOwner(); goDrone(); setEditing(true); };
+// drop a blackbox log anywhere on the hangar
+["dragenter", "dragover"].forEach((ev) => $("#hDrop").addEventListener(ev, (e) => { e.preventDefault(); $("#hDrop").classList.add("drop"); }));
+["dragleave", "drop"].forEach((ev) => $("#hDrop").addEventListener(ev, (e) => { e.preventDefault(); if (ev === "dragleave" && $("#hDrop").contains(e.relatedTarget)) return; $("#hDrop").classList.remove("drop"); }));
+$("#hDrop").addEventListener("drop", (e) => {
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (!f) return;
+  $("#bNew").click(); goDrone(); $("#bImport").click();
+  try { const dt = new DataTransfer(); dt.items.add(f); $("#lFile").files = dt.files; $("#lFile").dispatchEvent(new Event("change", { bubbles: true })); } catch (err) {}
+});
+async function goHome(q = "") { document.querySelectorAll(".dlg.open").forEach((d) => d.classList.remove("open")); if (!document.body.classList.contains("home") && !document.body.classList.contains("dpage")) goDrone(); await autoSave(); document.body.classList.remove("dpage"); document.body.classList.add("home"); $("#hFind").value = q; window.scrollTo(0, 0); renderHome(); }
 $("#hFind").addEventListener("input", drawHome);
 $("#hFind").addEventListener("keydown", (e) => { if (e.key === "Enter") { const first = $("#gList .hit"); if (first) first.click(); } });
-$("#gList").onclick = (e) => { const b = e.target.closest("[data-hopen]"); if (b) openSheet(homeAll.find((x) => x.id === b.dataset.hopen)); };
-document.querySelectorAll("[data-hnew]").forEach((b) => (b.onclick = () => { $("#bNew").click(); meta.owner = b.dataset.hnew; syncOwner(); goEdit(); setTimeout(() => $("#name").focus(), 50); }));
-$("#hImp").onclick = () => { $("#bNew").click(); goEdit(); $("#bImport").click(); };
-$("#hAll").onclick = () => { goEdit(); showList(); };
+$("#gList").onclick = (e) => { const n = e.target.closest("[data-hnew]"); if (n) { newDrone("mine"); return; } const b = e.target.closest("[data-hopen]"); if (b) openSheet(homeAll.find((x) => x.id === b.dataset.hopen)); };
+document.querySelectorAll(".hbr [data-hnew]").forEach((b) => (b.onclick = () => newDrone(b.dataset.hnew)));
+$("#hImp").onclick = () => { $("#bNew").click(); goDrone(); $("#bImport").click(); };
+$("#hAll").onclick = () => showList();
 $("#goHome").onclick = () => goHome();
 $("#goHome").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHome(); } };
 renderHome();
